@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UTP кабель бэлтгэх симулятор</title>
+<meta name="claude:search" content="Компьютерын техник хангамжийн үндэс хичээлийн дадлагын симулятор: оюутан RJ-45 толгойд UTP кабелийн 8 утсыг T568B, T568A стандартаар эрэмбэлж, виртуал crimper-ээр чимхэж, кабель тестерээр шалгана. Шулуун ба кросс кабель угсрах, кабель бэлтгэх алхмыг дараалуулах, тестерийн гэрлээр гэмтэл оношлох даалгавартай, эцэст нь оноо гарна. Network cable crimping simulator, LAN cable tester.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тайван лабораторийн гарын авлага, оюутан өөрөө дадлага хийнэ
+   IDEA: сүлжээний техникчийн ширээ — кабель, RJ-45 толгой, тестер
+   PICTURE: 8 өнгөт утас ба хоёр төгсгөлийн тестерийн гэрэл (ажлын талбар нь өөрөө зураг)
+   COLOUR and TYPE: утасны өнгө (улбар шар, ногоон, цэнхэр, хүрэн), саарал чулуун дэвсгэр, кабелийн цэнхэр; IBM Plex Sans
+   LAYOUT: дээр гарчиг ба таб, доор нэг даалгавар нэг удаа */
+:root{color-scheme:light dark;--bg:light-dark(#eceae5,#15171a);--panel:light-dark(#ffffff,#1f2226);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5d636b,#a3a9b0);--line:light-dark(#d6d3cc,#33373c);--acc:light-dark(#1d5fae,#6ea8ef);--ok:light-dark(#1f7a3d,#5cc983);--bad:light-dark(#b3261e,#ff8a80);--led:#2bdc5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,24px)}
+.note{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 0}
+header h1{font-size:clamp(26px,4.4vw,40px)}
+header p{margin:6px 0 16px;color:var(--mute);max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.who input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(320px,100%)}
+#score{margin-left:auto;font-weight:700}
+</style>
+<header class="wrap">
+  <h1>UTP кабель бэлтгэх симулятор</h1>
+  <p>RJ-45 толгойд 8 утсыг стандартын дагуу байрлуулж, чимхээд, кабель тестерээр шалгана. Компьютерын техник хангамжийн үндэс, ЧЭ3, ГШҮ 3.3.</p>
+  <div class="who"><label for="nm">Овог нэр:</label><input id="nm" placeholder="Жишээ: Б.Энхжин" autocomplete="off"><span id="score">Оноо: 0 / 100</span></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+
+<main class="wrap" style="padding-top:18px;padding-bottom:40px">
+
+<style>
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.plug{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:light-dark(#dfe6ec,#2a3138);border:2px solid light-dark(#b9c4cd,#47515b);border-radius:8px 8px 4px 4px;padding:8px 8px 0}
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0;min-height:0;color:var(--ink)}
+.slot .w{width:100%;height:110px;border-radius:4px 4px 0 0;border:1px solid rgba(0,0,0,.25)}
+.slot .w.empty{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(127,127,127,.18) 6px 12px);border-style:dashed}
+.slot b{font-size:13px}
+.legend{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px;font-size:14px}
+.legend li{display:flex;gap:8px;align-items:center}
+.sw{width:30px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.facts div{border-left:3px solid var(--acc);padding:4px 0 4px 12px}
+.facts h3{font-size:16px;margin-bottom:2px}
+</style>
+<section id="p-theory" role="tabpanel">
+  <div class="std">
+    <div class="card"><h2 style="font-size:22px">T568B</h2><p class="note">Манай хичээлд мөрдөх үндсэн стандарт. Толгойн хавчаар доош, зэс хөл өөр рүүгээ харсан байдлаар зүүнээс баруун тийш 1–8.</p><div class="plug" id="refB"></div><ul class="legend" id="legB"></ul></div>
+    <div class="card"><h2 style="font-size:22px">T568A</h2><p class="note">Ногоон ба улбар шар хос байраа солино. 1↔3, 2↔6.</p><div class="plug" id="refA"></div><ul class="legend" id="legA"></ul></div>
+  </div>
+  <div class="facts">
+    <div><h3>Шулуун кабель</h3>Хоёр үзүүр ижил стандарттай (B–B). Компьютер ↔ свитч, роутер ↔ свитч.</div>
+    <div><h3>Кросс кабель</h3>Нэг үзүүр T568B, нөгөө нь T568A. Компьютер ↔ компьютер, свитч ↔ свитч. Орчин үеийн төхөөрөмж Auto MDI-X-ээр өөрөө тааруулдаг.</div>
+    <div><h3>Хурд ба урт</h3>Cat5e: 1 Гбит/с, Cat6: 1 Гбит/с (55 м хүртэл 10 Гбит/с). Нэг сегмент 100 м-ээс урт байж болохгүй.</div>
+    <div><h3>Хосын мушгиа</h3>Мушгиаг аль болох толгойд ойртуулж задална. Хэт урт задалбал саад (crosstalk) ихэснэ.</div>
+  </div>
+</section>
+
+<style>
+.bench{display:grid;gap:16px}
+.ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.end h3{font-size:17px;margin-bottom:8px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tray button{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px}
+.tray button[disabled]{opacity:.3;cursor:default}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tester{display:grid;gap:10px}
+.leds{display:grid;grid-template-columns:5.5em repeat(8,minmax(0,1fr));gap:6px;align-items:center}
+.led{aspect-ratio:1;max-width:34px;width:100%;margin:auto;border-radius:50%;background:light-dark(#c9cdd1,#3a4047);display:grid;place-items:center;font-size:12px;font-weight:700;color:light-dark(#555,#9aa);transition:background .15s}
+.led.on{background:var(--led);color:#06310f;box-shadow:0 0 12px var(--led)}
+.led.red{background:#ff5047;color:#fff;box-shadow:0 0 12px #ff5047}
+.res{border-radius:10px;padding:12px 14px;font-weight:500}
+.res.ok{background:light-dark(#e3f4e8,#173222);color:var(--ok)}
+.res.bad{background:light-dark(#fbe7e5,#3a1c1a);color:var(--bad)}
+.res.warn{background:light-dark(#fff3d6,#3a3016);color:light-dark(#7a5300,#ffd27a)}
+</style>
+<section id="p-bench" role="tabpanel" hidden>
+  <div class="bench">
+    <div class="card" id="taskBox"></div>
+    <div class="ends">
+      <div class="card end"><h3>1-р үзүүр</h3><div class="plug" id="e0"></div><div class="tray" id="t0"></div></div>
+      <div class="card end"><h3>2-р үзүүр</h3><div class="plug" id="e1"></div><div class="tray" id="t1"></div></div>
+    </div>
+    <div class="card tester">
+      <div class="act"><button class="pri" id="crimp">Чимхэж, тестерээр шалгах</button><button id="clr">Хоёр үзүүрийг хоослох</button><span class="note" id="tries"></span></div>
+      <div class="leds" id="leds"></div>
+      <div id="res" class="res" hidden></div>
+    </div>
+    <p class="note">Утсан дээр дарахад тухайн үзүүрийн дараагийн хоосон байранд орно. Буруу байрласан утсан дээр дахин дарвал буцаж гарна.</p>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.steps li button{width:100%;text-align:left;display:flex;gap:10px;align-items:center}
+.steps .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.steps .n.e{background:transparent;border:2px dashed var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+</style>
+<section id="p-steps" role="tabpanel" hidden>
+  <div class="card">
+    <h2 style="font-size:22px">Даалгавар 3. Кабель бэлтгэх алхмыг дараалуулах</h2>
+    <p class="note">Баруун талын алхмуудыг зөв дарааллаар нь дарна. Сонгосныг буцаахын тулд зүүн талын мөр дээр дарна. 20 оноо.</p>
+    <div class="cols"><ol class="steps" id="picked"></ol><ul class="steps" id="pool"></ul></div>
+    <div class="act"><button class="pri" id="chkSteps">Шалгах</button><button id="rstSteps">Дахин эхлэх</button></div>
+    <div id="resSteps" class="res" hidden style="margin-top:12px"></div>
+  </div>
+</section>
+
+<style>
+.case{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.case:first-of-type{border-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.opts button.right{background:light-dark(#e3f4e8,#173222);border-color:var(--ok)}
+.opts button.wrong{background:light-dark(#fbe7e5,#3a1c1a);border-color:var(--bad)}
+</style>
+<section id="p-diag" role="tabpanel" hidden>
+  <div class="card">
+    <h2 style="font-size:22px">Даалгавар 4. Тестерийн гэрлээр гэмтэл оношлох</h2>
+    <p class="note">Тестер 1-ээс 8 хүртэлх утсыг ээлжлэн шалгаж, алсын хэсэгт аль хөлөнд дохио ирснийг харуулна. Тохиолдол бүрт оношоо сонгоно. Нэг удаа сонгох эрхтэй, тохиолдол бүр 8 оноо.</p>
+    <div id="cases"></div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;gap:10px}
+.sum table{width:100%;border-collapse:collapse}
+.sum td{padding:8px 0;border-bottom:1px solid var(--line)}
+.sum td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.big{font-size:clamp(34px,6vw,52px);font-weight:700;line-height:1}
+</style>
+<section id="p-sum" role="tabpanel" hidden>
+  <div class="card sum">
+    <h2 style="font-size:22px">Дүн</h2>
+    <div class="big" id="bigScore">0 / 100</div>
+    <table id="sumT"></table>
+    <div class="act"><button class="pri" id="copy">Дүнг хуулах</button><span class="note" id="copied"></span></div>
+    <p class="note">Хуулсан дүнгээ Teams-ийн чатад буулгаж багшид илгээнэ. Хуулж чадахгүй бол дэлгэцийн зураг авна.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const C={wo:['Цагаан-улбар шар','#f08a24',1],o:['Улбар шар','#f08a24',0],wg:['Цагаан-ногоон','#2e9d48',1],g:['Ногоон','#2e9d48',0],b:['Цэнхэр','#2563c9',0],wb:['Цагаан-цэнхэр','#2563c9',1],wbr:['Цагаан-хүрэн','#7a4b2a',1],br:['Хүрэн','#7a4b2a',0]};
+const B=['wo','o','wg','b','wb','g','wbr','br'], A=['wg','g','wo','b','wb','o','wbr','br'];
+const $=id=>document.getElementById(id);
+const bg=(k,dir)=>{const[,c,w]=C[k];return w?`repeating-linear-gradient(${dir},#fbfbf8 0 7px,${c} 7px 12px)`:c};
+const S={tab:'theory',task:0,ends:[[],[]],tries:[0,0],done:[false,false],steps:0,diag:[null,null,null,null,null]};
+
+/* ---- tabs ---- */
+const TABS=[['theory','Стандарт'],['bench1','1. Шулуун кабель'],['bench2','2. Кросс кабель'],['steps','3. Алхмууд'],['diag','4. Оношилгоо'],['sum','Дүн']];
+function tabs(){
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-t="${k}">${l}</button>`).join('');
+  const panel=S.tab.startsWith('bench')?'bench':S.tab;
+  for(const p of ['theory','bench','steps','diag','sum'])$('p-'+p).hidden=p!==panel;
+  if(panel==='bench'){S.task=S.tab==='bench1'?0:1;bench()}
+  if(panel==='sum')sum();
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;tabs()}};
+
+/* ---- reference ---- */
+const plug=(arr,el,click)=>{el.innerHTML=arr.map((k,i)=>`<button class="slot" ${click?`data-i="${i}"`:'tabindex="-1"'} aria-label="${i+1}-р хөл: ${k?C[k][0]:'хоосон'}"><div class="w${k?'':' empty'}" style="${k?'background:'+bg(k,'180deg'):''}"></div><b>${i+1}</b></button>`).join('')};
+plug(B,$('refB'));plug(A,$('refA'));
+const leg=arr=>arr.map((k,i)=>`<li><span class="sw" style="background:${bg(k,'90deg')}"></span>${i+1}. ${C[k][0]}</li>`).join('');
+$('legB').innerHTML=leg(B);$('legA').innerHTML=leg(A);
+
+/* ---- bench ---- */
+const TASK=[
+  {t:'Даалгавар 1. Шулуун кабель (T568B – T568B)',d:'Компьютерыг свитчтэй холбох кабель хийнэ. Хоёр үзүүрийг хоёуланг нь T568B стандартаар бэлтгэнэ. 20 оноо.',want:[B,B]},
+  {t:'Даалгавар 2. Кросс кабель (T568B – T568A)',d:'Хоёр компьютерыг шууд холбох кабель хийнэ. 1-р үзүүр T568B, 2-р үзүүр T568A. 20 оноо.',want:[B,A]}];
+function bench(){
+  const T=TASK[S.task];
+  $('taskBox').innerHTML=`<h2 style="font-size:22px">${T.t}</h2><p class="note" style="margin:6px 0 0">${T.d}</p>`;
+  for(const s of [0,1]){
+    const e=S.ends[s];
+    plug(Array.from({length:8},(_,i)=>e[i]||null),$('e'+s),true);
+    $('t'+s).innerHTML=B.map(k=>`<button data-k="${k}" ${e.includes(k)?'disabled':''}><span class="sw" style="background:${bg(k,'90deg')}"></span>${C[k][0]}</button>`).join('');
+  }
+  $('tries').textContent=S.done[S.task]?'Энэ даалгаврыг амжилттай гүйцэтгэсэн ✓':`Оролдлого: ${S.tries[S.task]}`;
+  leds(null);$('res').hidden=true;
+}
+for(const s of [0,1]){
+  $('t'+s).onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;const a=S.ends[s];const i=[...Array(8).keys()].find(i=>!a[i]);if(i===undefined)return;a[i]=b.dataset.k;bench()};
+  $('e'+s).onclick=e=>{const b=e.target.closest('.slot');if(!b)return;S.ends[s][+b.dataset.i]=undefined;bench()};
+}
+$('clr').onclick=()=>{S.ends=[[],[]];bench()};
+
+function leds(m,step=8){
+  const row=(lab,f)=>`<span class="note">${lab}</span>`+[0,1,2,3,4,5,6,7].map(f).join('');
+  $('leds').innerHTML=row('Мастер',i=>`<div class="led${m&&i<step&&i===step-1?' on':''}">${i+1}</div>`)+
+    row('Алсын',j=>{if(!m||step<1)return `<div class="led">${j+1}</div>`;const r=m[step-1];const hit=Array.isArray(r)?r.includes(j+1):r===j+1;return `<div class="led${hit?(Array.isArray(r)?' red':' on'):''}">${j+1}</div>`});
+}
+const mapOf=(e0,e1)=>e0.map(k=>{const j=e1.indexOf(k);return j<0?0:j+1});
+const same=(x,y)=>x.every((v,i)=>v===y[i]);
+function analyze(e0,e1){
+  const T=TASK[S.task],m=mapOf(e0,e1),id=m.every((v,i)=>v===i+1);
+  let kind='',ok=false,msg;
+  if(id&&same(e0,B))kind='шулуун T568B–T568B';
+  else if(id&&same(e0,A))kind='шулуун T568A–T568A';
+  else if(same(e0,B)&&same(e1,A)||same(e0,A)&&same(e1,B))kind='кросс';
+  if(same(e0,T.want[0])&&same(e1,T.want[1])){ok=true;msg=`Зөв! Тестер ${kind} кабель гэж харууллаа. Бүх 8 утас дамжуулж байна.`}
+  else if(id&&!kind)msg='Тестерийн гэрэл 1–8 дараалан асаж байгаа ч өнгөний дараалал стандарт биш (split pair). Хос утас салсан тул хурд буурч, саад ихэснэ. Стандартаа дахин харна уу.';
+  else if(kind)msg=`Кабель ажиллахуйц (${kind}), гэвч энэ даалгаврын шаардлага биш. Даалгаврыг дахин уншина уу.`;
+  else{const bad=[];e0.forEach((k,i)=>{if(k!==T.want[0][i])bad.push(`1-р үзүүрийн ${i+1}-р хөл`)});e1.forEach((k,i)=>{if(k!==T.want[1][i])bad.push(`2-р үзүүрийн ${i+1}-р хөл`)});msg='Алдаатай. Шалгах байрлал: '+bad.join(', ')+'.'}
+  return{m,ok,msg,warn:!ok&&(id||!!kind)};
+}
+$('crimp').onclick=()=>{
+  const[e0,e1]=S.ends;
+  if([0,1].some(s=>[...Array(8).keys()].some(i=>!S.ends[s][i]))){const r=$('res');r.hidden=false;r.className='res bad';r.textContent='Хоёр үзүүрийн 8 хөл бүгд дүүрсэн байх ёстой. Утас дутуу оруулбал толгой холбогдохгүй.';return}
+  S.tries[S.task]++;const a=analyze(e0,e1);let st=0;$('res').hidden=true;$('crimp').disabled=true;
+  const tick=()=>{st++;leds(a.m,st);if(st<8)setTimeout(tick,420);else{$('crimp').disabled=false;const r=$('res');r.hidden=false;r.className='res '+(a.ok?'ok':a.warn?'warn':'bad');r.textContent=a.msg;if(a.ok&&!S.done[S.task]){S.done[S.task]=true;score()}$('tries').textContent=S.done[S.task]?'Энэ даалгаврыг амжилттай гүйцэтгэсэн ✓':`Оролдлого: ${S.tries[S.task]}`}};
+  tick();
+};
+
+/* ---- steps ---- */
+const STEPS=['Кабелийг хэрэгцээт уртаар нь тайрч, үзүүрээс 2–3 см гадуур бүрээсийг хуулах','4 хос утсыг мушгиаг нь задалж, тэгшлэх','Утсуудыг T568B дарааллаар эрэмбэлж, хуруугаараа хавчиж барих','Утсыг бүрээсээс 1,2–1,3 см үлдээж, тэгш тайрах','RJ-45 толгойд (хавчаар доош) утас бүрийг төгсгөл хүртэл, бүрээсийг толгой дотор оруулах','Crimper-ээр сайтар чимхэх','Нөгөө үзүүрийг ижил аргаар хийж, кабель тестерээр шалгах'];
+let order=[],pool=[];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rstSteps(){order=[];pool=shuffle([...STEPS.keys()]);steps();$('resSteps').hidden=true}
+function steps(){
+  $('picked').innerHTML=STEPS.map((_,i)=>order[i]!==undefined?`<li><button data-o="${i}"><span class="n">${i+1}</span>${STEPS[order[i]]}</button></li>`:`<li><button disabled><span class="n e">${i+1}</span><span class="note">…</span></button></li>`).join('');
+  $('pool').innerHTML=pool.map(k=>`<li><button data-p="${k}">${STEPS[k]}</button></li>`).join('');
+}
+$('pool').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=+b.dataset.p;pool=pool.filter(x=>x!==k);order.push(k);steps()};
+$('picked').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const i=+b.dataset.o;pool.push(...order.splice(i));steps()};
+$('chkSteps').onclick=()=>{
+  const r=$('resSteps');r.hidden=false;
+  if(order.length<STEPS.length){r.className='res bad';r.textContent='Бүх алхмыг сонгоно уу.';return}
+  const right=order.filter((k,i)=>k===i).length,pts=Math.round(right/STEPS.length*20);
+  if(pts>S.steps){S.steps=pts;score()}
+  r.className='res '+(right===STEPS.length?'ok':'warn');
+  r.textContent=right===STEPS.length?'Бүх алхам зөв дараалалтай! 20 оноо.':`${STEPS.length}-аас ${right} алхам зөв байрласан (${pts} оноо). Ногоон биш мөрүүдийг дахин бодоорой.`;
+};
+$('rstSteps').onclick=rstSteps;
+
+/* ---- diagnosis ---- */
+const OPT=['Зөв шулуун кабель','Зөв кросс кабель','Утас тасарсан','Хоёр утас солигдсон','Богино холболт'];
+const CASES=[
+  {m:[1,2,6,4,5,3,7,8],a:3,why:'3 ба 6-р утас солигдсон. Улбар шар, ногоон хосын нэг утсыг андуурсан. Нэг үзүүрийг дахин хийнэ.'},
+  {m:[1,2,3,0,5,6,7,8],a:2,why:'4-р утас алсын үзүүрт хүрэхгүй байна. Утас толгойн төгсгөл хүртэл ороогүй эсвэл чимхэлт сул байна.'},
+  {m:[3,6,1,4,5,2,7,8],a:1,why:'1→3, 2→6, 3→1, 6→2. Энэ бол T568B–T568A кросс кабелийн хэвийн дүр зураг.'},
+  {m:[1,2,3,4,5,6,[7,8],[7,8]],a:4,why:'7, 8-р хөлд нэг зэрэг дохио ирж байна. Хоёр утас хоорондоо холбогдсон (богино холболт). Кабелийг тайрч дахин хийнэ.'},
+  {m:[1,2,3,4,5,6,7,8],a:0,why:'Мастер ба алсын гэрэл 1–8 дараалан хамт асна. Хэвийн шулуун кабель.'}];
+function diag(){
+  $('cases').innerHTML=CASES.map((c,n)=>{
+    const lt=(lab,f)=>`<span class="note">${lab}</span>`+[0,1,2,3,4,5,6,7].map(f).join('');
+    const grid=c.m.map((r,i)=>`<div class="leds" style="margin-bottom:4px">`+lt(i===0?'Мастер':'',j=>`<div class="led${j===i?' on':''}">${j+1}</div>`)+`</div>`).join('');
+    const short=`<div class="leds">`+lt('Алсын',j=>{const hits=c.m.map((r,i)=>Array.isArray(r)?r.includes(j+1):r===j+1);const any=hits.some(Boolean);const multi=c.m.some(r=>Array.isArray(r)&&r.includes(j+1));return `<div class="led${multi?' red':any?' on':''}">${j+1}</div>`})+`</div>`;
+    const map=c.m.map((r,i)=>`${i+1}→${Array.isArray(r)?r.join('+'):r||'—'}`).join('  ');
+    const s=S.diag[n];
+    return `<div class="case"><h3 style="font-size:17px">Тохиолдол ${n+1}</h3>${short}<p class="note" style="margin:0">Тестерийн уншилт (мастер хөл → алсын хөл): <b style="white-space:nowrap">${map}</b></p>
+      <div class="opts">${OPT.map((o,k)=>`<button data-c="${n}" data-k="${k}" ${s!==null?'disabled':''} class="${s===null?'':k===c.a?'right':k===s?'wrong':''}">${o}</button>`).join('')}</div>
+      ${s!==null?`<div class="res ${s===c.a?'ok':'bad'}">${s===c.a?'Зөв! ':'Буруу. '}${c.why}</div>`:''}</div>`}).join('');
+}
+$('cases').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;S.diag[+b.dataset.c]=+b.dataset.k;diag();score()};
+
+/* ---- score ---- */
+const parts=()=>[['1. Шулуун кабель угсралт',S.done[0]?20:0,20],['2. Кросс кабель угсралт',S.done[1]?20:0,20],['3. Кабель бэлтгэх алхам',S.steps,20],['4. Гэмтэл оношлох',S.diag.filter((v,i)=>v===CASES[i].a).length*8,40]];
+const total=()=>parts().reduce((s,p)=>s+p[1],0);
+function score(){$('score').textContent=`Оноо: ${total()} / 100`}
+function sum(){
+  $('bigScore').textContent=`${total()} / 100`;
+  $('sumT').innerHTML=parts().map(p=>`<tr><td>${p[0]}</td><td>${p[1]} / ${p[2]}</td></tr>`).join('')+`<tr><td>Угсралтын оролдлого (1 ба 2)</td><td>${S.tries[0]} ба ${S.tries[1]}</td></tr>`;
+}
+$('copy').onclick=async()=>{
+  const nm=$('nm').value.trim()||'(нэр бичээгүй)';
+  const txt=`UTP кабель бэлтгэх симулятор — ${nm}\n`+parts().map(p=>`${p[0]}: ${p[1]}/${p[2]}`).join('\n')+`\nОролдлого: ${S.tries[0]}, ${S.tries[1]}\nНийт: ${total()}/100`;
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Хуулагдлаа.'}catch(_){$('copied').textContent='Хуулж чадсангүй. Дэлгэцийн зураг авна уу.'}
+};
+
+rstSteps();diag();tabs();score();
+}
+</script>
+</body>
+</html>
