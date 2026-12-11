@@ -876,12 +876,12 @@ $('openBtn').onclick=()=>{try{window.startBgm()}catch(e){}$('env').classList.add
 #mus.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,255,255,.5);animation:musr 2.4s ease-out infinite}
 @keyframes musr{from{transform:scale(.85);opacity:.9}to{transform:scale(1.35);opacity:0}}
 </style>
-<audio id="bgm" loop preload="auto" src="urilga-music.mp3"></audio>
+<audio id="bgm" loop preload="auto" src="urilga-music-v2.mp3"></audio>
 <button id="mus" aria-label="Хөгжим асаах/унтраах"><svg class="ic-on" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg><svg class="ic-off" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z" opacity=".5"/><path d="M3 3l18 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <script>
-(function(){var a=document.getElementById("bgm"),b=document.getElementById("mus"),want=false;a.volume=.55;
+(function(){var a=document.getElementById("bgm"),b=document.getElementById("mus"),want=false;a.volume=.4;
 function st(){var p=!a.paused;b.classList.toggle("on",p);b.classList.toggle("off",!p)}
-window.startBgm=function(){want=true;b.classList.add("show");var r=a.play();if(r&&r.catch)r.catch(function(){});st()};
+window.startBgm=function(){want=true;b.classList.add("show");a.volume=0;var r=a.play();var v=0,iv=setInterval(function(){v+=.02;if(v>=.4){v=.4;clearInterval(iv)}try{a.volume=v}catch(e){}},200);if(r&&r.catch)r.catch(function(){});st()};
 b.onclick=function(){if(a.paused){want=true;a.play();}else{want=false;a.pause();}st()};
 a.addEventListener("play",st);a.addEventListener("pause",st);
 document.addEventListener("visibilitychange",function(){if(document.hidden){a.pause()}else if(want){a.play().catch(function(){})}});
