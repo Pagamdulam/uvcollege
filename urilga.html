@@ -734,7 +734,7 @@ document.querySelectorAll('.wpr figure').forEach(f=>{f.querySelector('a').href=f
 
 
 // shared data: Google Sheets web-app URL goes here; while empty, everything is kept on this device only
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbyoKyt2dL0862PywLZGQ7ARpwm0W5-gY8VMTnlpbePbZPQazD0veq4B6lxl3hAnT9Q/exec';
 const store={z:[],o:[]};
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const norm=x=>String(x||'').replace(/\s+/g,' ').trim();
