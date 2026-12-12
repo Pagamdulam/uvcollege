@@ -887,5 +887,97 @@ a.addEventListener("play",st);a.addEventListener("pause",st);
 document.addEventListener("visibilitychange",function(){if(document.hidden){a.pause()}else if(want){a.play().catch(function(){})}});
 st()})();
 </script>
+<style>
+#as{position:fixed;left:14px;bottom:14px;z-index:95;display:none;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border-radius:23px;border:1px solid rgba(255,255,255,.55);background:rgba(15,25,70,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:700 13px/1 Nunito,Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}
+#as.show{display:flex}
+#as:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#as .ic{display:inline-flex;width:16px;height:16px}#as .ic svg{width:16px;height:16px;fill:#fff}
+</style>
+<button id="as" type="button" aria-label="Автомат гүйлгэх"><span class="ic"></span><span class="tx">Зогсоох</span></button>
+<script>
+(function(){
+var btn=document.getElementById('as'),ic=btn.querySelector('.ic'),tx=btn.querySelector('.tx'),h=document.documentElement;
+var y=0,last=0,raf=0,run=false,setY=-1,SP=0,calm=false;
+try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+function speed(){return Math.max(30,innerHeight*0.05)}   /* px/сек: аяархан */
+function maxY(){return Math.max(0,h.scrollHeight-innerHeight)}
+var I_PAUSE='<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.4" height="12" rx="1"/><rect x="9.6" y="2" width="3.4" height="12" rx="1"/></svg>',
+    I_PLAY='<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>',
+    I_UP='<svg viewBox="0 0 16 16"><path d="M8 2l6 6h-4v6H6V8H2z"/></svg>';
+function ui(state){
+  btn.classList.add('show');
+  if(state==='run'){ic.innerHTML=I_PAUSE;tx.textContent='Зогсоох'}
+  else if(state==='end'){ic.innerHTML=I_UP;tx.textContent='Эхнээс нь'}
+  else{ic.innerHTML=I_PLAY;tx.textContent='Гүйлгэх'}
+}
+function frame(t){
+  if(!run)return;
+  var dt=Math.min(.06,(t-last)/1000||0);last=t;
+  var cur=window.pageYOffset||h.scrollTop||0;
+  if(setY>=0&&Math.abs(cur-setY)>4){stop('user');return}   /* гараар гүйлгэсэн бол зогсооно */
+  y=Math.max(y,cur)+SP*dt;
+  var m=maxY();
+  if(y>=m-1){window.scrollTo(0,m);stop('end');return}
+  setY=Math.round(y);window.scrollTo(0,setY);
+  raf=requestAnimationFrame(frame);
+}
+function start(){
+  if(run)return;
+  h.style.scrollBehavior='auto';
+  SP=speed();y=window.pageYOffset||0;setY=-1;last=performance.now();run=true;ui('run');
+  raf=requestAnimationFrame(frame);
+}
+function stop(why){
+  run=false;cancelAnimationFrame(raf);h.style.scrollBehavior='';
+  ui(why==='end'?'end':'pause');
+}
+btn.addEventListener('click',function(e){
+  e.stopPropagation();
+  if(run){stop('user');return}
+  if(btn.classList.contains('show')&&tx.textContent==='Эхнээс нь'){
+    h.style.scrollBehavior='auto';window.scrollTo(0,0);setTimeout(start,900);return}
+  start();
+});
+/* хэрэглэгч өөрөө гүйлгэх, товших үед зогсооно */
+['wheel','touchmove'].forEach(function(n){addEventListener(n,function(){if(run)stop('user')},{passive:true})});
+addEventListener('keydown',function(e){
+  if(run&&/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key))stop('user')});
+addEventListener('focusin',function(e){
+  if(run&&e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))stop('user')});
+document.addEventListener('pointerdown',function(e){
+  if(!run)return;var t=e.target&&e.target.closest?e.target.closest('button,a,input,textarea,select,canvas,summary,[role=button]'):null;
+  if(t&&t.id!=='as'&&t.id!=='mus')stop('user')},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&run)stop('user')});
+/* эхлэх цаг: хуудас бүрт өөр */
+window.__autoScrollStart=function(delay){
+  setTimeout(function(){ if(calm){ui('pause');return} if(!run&&(window.pageYOffset||0)<40)start(); else ui('pause')},delay||0)};
+window.__autoScrollReady=function(){ui('pause')};
+})();
+</script>
+<script>
+(function(){var c=document.getElementById('cover');if(!c)return;
+ if(c.classList.contains('gone')){window.__autoScrollStart(800);return}
+ var mo=new MutationObserver(function(){if(c.classList.contains('gone')){mo.disconnect();window.__autoScrollStart(1400)}});
+ mo.observe(c,{attributes:true,attributeFilter:['class']})})();
+</script>
+<style>
+#dn{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:94;width:54px;height:54px;margin-left:-27px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease,visibility .6s;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+#dn.show{opacity:1;visibility:visible;transform:none}
+#dn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:dnb 1.8s ease-in-out infinite}
+#dn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes dnb{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){#dn svg{animation:none}}
+</style>
+<button id="dn" type="button" aria-label="Доош гүйлгэх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+<script>
+(function(){var d=document.getElementById('dn'),c=document.getElementById('cover'),ready=false;
+ function upd(){d.classList.toggle('show',ready&&(window.pageYOffset||0)<60)}
+ function go(){ready=true;upd()}
+ if(!c||c.classList.contains('gone')){setTimeout(go,600)}
+ else{var mo=new MutationObserver(function(){if(c.classList.contains('gone')){mo.disconnect();setTimeout(go,900)}});mo.observe(c,{attributes:true,attributeFilter:['class']})}
+ addEventListener('scroll',upd,{passive:true});
+ d.addEventListener('click',function(){window.scrollTo({top:(window.pageYOffset||0)+Math.round(innerHeight*.85),behavior:'smooth'})});
+})();
+</script>
 </body>
 </html>
