@@ -981,5 +981,46 @@ window.__autoScrollReady=function(){ui('pause')};
  d.addEventListener('click',function(){window.scrollTo({top:(window.pageYOffset||0)+Math.round(innerHeight*.85),behavior:'smooth'})});
 })();
 </script>
+<style>
+.zpick select{position:absolute!important;opacity:0;pointer-events:none;height:1px;width:1px;left:0;top:0}
+.zpick::after{display:none}
+.zdd{position:relative;z-index:30}
+.zdb{width:100%;min-height:52px;padding:0 48px 0 18px;border-radius:16px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;font:700 17px var(--bf);text-align:left;cursor:pointer;position:relative;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.zdb::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg);transition:transform .2s}
+.zdd.open .zdb::after{transform:rotate(-135deg);margin-top:-2px}
+.zdb:disabled{opacity:.7;cursor:default}
+.zdb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zdl{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:260px;overflow:auto;margin:0;padding:6px;list-style:none;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(20,24,90,.45),0 0 0 1px rgba(255,255,255,.7);display:none}
+.zdd.open .zdl{display:block}
+.zdl li{padding:12px 14px;border-radius:11px;color:#26358a;font:700 16px var(--bf);cursor:pointer;display:flex;justify-content:space-between;gap:10px;text-align:left}
+.zdl li:hover,.zdl li:focus{background:#e8ecff;outline:none}
+.zdl li[aria-selected=true]{background:#4a5fd0;color:#fff}
+.zdl li small{font-weight:600;opacity:.7;white-space:nowrap}
+</style>
+<script>
+(function(){var se=document.getElementById('zsel');if(!se)return;var box=se.parentNode;
+ var dd=document.createElement('div');dd.className='zdd';
+ var b=document.createElement('button');b.type='button';b.className='zdb';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
+ var ul=document.createElement('ul');ul.className='zdl';ul.setAttribute('role','listbox');
+ dd.appendChild(b);dd.appendChild(ul);box.appendChild(dd);
+ function lab(o){return o?o.textContent.replace(/\s+/g,' ').trim():''}
+ function sync(){var o=se.options[se.selectedIndex];b.textContent=lab(o)||'Нэрээ сонгоно уу…';b.disabled=se.disabled;
+  ul.textContent='';Array.prototype.forEach.call(se.options,function(op,i){if(!op.value)return;var li=document.createElement('li');li.setAttribute('role','option');li.tabIndex=0;
+   var t=lab(op).split('·');var n=document.createElement('span');n.textContent=t[0].trim();li.appendChild(n);if(t[1]){var sm=document.createElement('small');sm.textContent=t[1].trim();li.appendChild(sm)}
+   li.setAttribute('aria-selected',i===se.selectedIndex?'true':'false');
+   function pick(){se.value=op.value;se.dispatchEvent(new Event('change',{bubbles:true}));close();sync();b.focus()}
+   li.addEventListener('click',pick);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}else if(e.key==='ArrowDown'&&li.nextSibling){e.preventDefault();li.nextSibling.focus()}else if(e.key==='ArrowUp'&&li.previousSibling){e.preventDefault();li.previousSibling.focus()}});
+   ul.appendChild(li)})}
+ var card=dd.closest('.gc');
+ function open(){if(b.disabled)return;sync();dd.classList.add('open');b.setAttribute('aria-expanded','true');if(card){card.style.position='relative';card.style.zIndex='60'}}
+ function close(){dd.classList.remove('open');b.setAttribute('aria-expanded','false');if(card){card.style.zIndex=''}}
+ b.addEventListener('click',function(){dd.classList.contains('open')?close():open()});
+ document.addEventListener('pointerdown',function(e){if(!dd.contains(e.target))close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+ new MutationObserver(sync).observe(se,{childList:true,attributes:true,attributeFilter:['disabled']});
+ se.addEventListener('change',sync);sync();
+ setInterval(function(){if(!dd.classList.contains('open')){var l=lab(se.options[se.selectedIndex]);if(b.textContent!==l&&l)sync()}},1500);
+})();
+</script>
 </body>
 </html>
