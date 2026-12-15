@@ -354,8 +354,16 @@ h2{font-size:clamp(34px,5vw,48px);color:#ffd36b}
       <button class="gbtn" type="submit" id="zsend">Зурвас илгээх</button>
       <div class="zmsg" id="zmsg" role="status"></div>
     </form>
-    <h4>Танд ирсэн мэндчилгээ</h4>
-    <p class="zsum" id="zsum"></p>
+    <div class="zhero">
+      <div class="zgift" aria-hidden="true"><svg viewBox="0 0 120 120"><g class="zsp"><path d="M18 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffe39a"/><path d="M100 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/><path d="M104 72l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffe39a"/></g>
+        <g class="zbox"><rect x="24" y="52" width="72" height="52" rx="6" fill="#e23b4d"/><rect x="24" y="52" width="72" height="14" fill="#c92a3d"/><rect x="54" y="52" width="12" height="52" fill="#ffd36b"/>
+        <g class="zlid"><rect x="18" y="38" width="84" height="20" rx="6" fill="#f0475a"/><rect x="54" y="38" width="12" height="20" fill="#ffe08a"/>
+        <path d="M60 38c-8-18-30-14-24-2 4 8 18 4 24 2z" fill="#ffd36b"/><path d="M60 38c8-18 30-14 24-2-4 8-18 4-24 2z" fill="#ffc14a"/><circle cx="60" cy="38" r="6" fill="#ffe9a8"/></g></g></svg></div>
+      <h4>Танд ирсэн мэндчилгээ</h4>
+      <div class="zbadges" id="zbadge"></div>
+      <p class="zsum" id="zsum"></p>
+      <p class="zhint">Нэрээ сонгоод захидлаа нээгээрэй ✨</p>
+    </div>
     <div class="zpick"><select id="zsel" aria-label="Нэрээ сонгож мэндчилгээгээ унших"><option value="">Нэрээ сонгоно уу…</option></select></div>
     <div class="zlist" id="zlist" aria-live="polite"></div>
     <p class="demo" id="zdemo" hidden>Туршилтын горим: зурвас одоогоор зөвхөн энэ төхөөрөмжид хадгалагдаж байна.</p>
@@ -751,10 +759,11 @@ const loadAll=async()=>{if(API_URL){try{const d=await(await fetch(API_URL)).json
   const dl=$('znames');dl.textContent='';arr.forEach(a=>{const o=document.createElement('option');o.value=a.name;dl.appendChild(o)});
   const se=$('zsel');se.textContent='';const o0=document.createElement('option');o0.value='';o0.textContent=arr.length?'Нэрээ сонгоно уу…':'Одоогоор зурвас алга';se.appendChild(o0);
   arr.forEach(a=>{const o=document.createElement('option');o.value=key(a.name);o.textContent=a.name+'  ·  '+a.list.length+' зурвас';se.appendChild(o)});se.value=g.has(sel)?sel:'';se.disabled=!arr.length;
-  $('zsum').textContent=arr.length?('Одоогоор '+arr.length+' хүнд нийт '+store.z.filter(m=>m.to&&m.text).length+' зурвас ирсэн байна.'):'Анхны зурвасыг та илгээгээрэй.';
+  {const bd=$('zbadge');bd.textContent='';if(arr.length){[['👥',arr.length,'хүнд'],['✉️',store.z.filter(m=>m.to&&m.text).length,'зурвас']].forEach(([i,n,t])=>{const p=document.createElement('span');p.className='zb';const e=document.createElement('i');e.textContent=i;const b=document.createElement('b');b.textContent=n;const u=document.createElement('u');u.textContent=t;p.append(e,b,u);bd.appendChild(p)})}$('zsum').textContent=arr.length?'':'Анхны зурвасыг та илгээгээрэй.'}
   const zl=$('zlist');zl.textContent='';const cur=g.get(sel);
-  if(cur)cur.list.slice().reverse().forEach(m=>{const d=document.createElement('div'),p=document.createElement('p'),s=document.createElement('small');p.textContent=m.text;s.textContent='— '+(m.from||'Нууц найзаас');d.append(p,s);zl.appendChild(d)})};
- onData.push(render);$('zdemo').hidden=!!API_URL;$('zsel').onchange=()=>{sel=$('zsel').value;render()};
+  if(cur)cur.list.slice().reverse().forEach((m,i)=>{const d=document.createElement('div'),p=document.createElement('p'),s=document.createElement('small'),k=document.createElement('span');d.className='ltr';d.style.animationDelay=(i*.18)+'s';k.className='lseal';k.textContent='❄';p.textContent=m.text;s.textContent='— '+(m.from||'Нууц найзаас');d.append(k,p,s);zl.appendChild(d)});
+  else if(arr.length){const d=document.createElement('div');d.className='zsealed';d.innerHTML='<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="6" y="10" width="108" height="68" rx="8" fill="#fff8ea"/><path d="M6 18l54 38 54-38" fill="none" stroke="#e5d6b8" stroke-width="3"/><circle cx="60" cy="52" r="13" fill="#e23b4d"/><path d="M60 44v16M52 52h16M54 46l12 12M66 46L54 58" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Захидлууд таныг хүлээж байна</span>';zl.appendChild(d)}};
+ onData.push(render);$('zdemo').hidden=!!API_URL;$('zsel').onchange=()=>{sel=$('zsel').value;render();if(sel){const r=$('zsel').parentNode.getBoundingClientRect();try{burst(r.left+r.width/2,r.top+r.height/2,90)}catch(e){}}};
  $('zf').addEventListener('submit',async e=>{e.preventDefault();const to=norm($('zto').value),from=norm($('zfrom').value),text=norm($('ztext').value),msg=$('zmsg');
   if(!to){msg.textContent='Хэнд илгээхээ бичнэ үү.';$('zto').focus();return}if(!text){msg.textContent='Зурвасаа бичнэ үү.';$('ztext').focus();return}
   $('zsend').disabled=true;msg.textContent='Илгээж байна…';
@@ -1022,5 +1031,38 @@ window.__autoScrollReady=function(){ui('pause')};
  setInterval(function(){if(!dd.classList.contains('open')){var l=lab(se.options[se.selectedIndex]);if(b.textContent!==l&&l)sync()}},1500);
 })();
 </script>
+<style id="zpost">
+.zhero{text-align:center;padding:6px 0 4px}
+.zgift{width:112px;height:112px;margin:0 auto -2px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
+.zgift svg{width:100%;height:100%;overflow:visible}
+.zbox{animation:zbob 2.6s ease-in-out infinite;transform-origin:60px 104px}
+.zlid{animation:zlid 2.6s ease-in-out infinite;transform-origin:60px 58px}
+.zsp path{animation:ztw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.zsp path:nth-child(2){animation-delay:.5s}.zsp path:nth-child(3){animation-delay:1s}
+@keyframes zbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes zlid{0%,55%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-9px) rotate(-5deg)}85%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes ztw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.zhero h4{margin:6px 0 10px;font-size:25px;letter-spacing:.2px;text-shadow:0 2px 14px rgba(255,214,120,.45)}
+.zbadges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.zb{display:inline-flex;align-items:baseline;gap:6px;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#ffe39a,#ffbf5a);color:#5a1d12;box-shadow:0 6px 16px rgba(255,170,60,.35);font-weight:700}
+.zb i{font-style:normal;font-size:16px}.zb b{font-size:24px;font-weight:800;line-height:1}.zb u{text-decoration:none;font-size:14px}
+.zsum:empty{display:none}
+.zhint{margin:2px 0 12px;font-size:15px;color:#fff;opacity:.92}
+.zpick .zdb{padding-left:54px;border:1.5px solid #ffe39a;background:rgba(255,255,255,.2);animation:zglow 2.2s ease-in-out infinite}
+.zpick .zdb::before{content:"";position:absolute;left:16px;top:50%;width:24px;height:18px;margin-top:-9px;border-radius:3px;background:#fff8ea;box-shadow:0 0 0 1px #e5d6b8;
+ clip-path:none}
+.zpick .zdb::before{background:#fff8ea linear-gradient(to bottom right,transparent 49%,#e2c995 50%,transparent 53%),linear-gradient(to bottom left,transparent 49%,#e2c995 50%,transparent 53%)}
+@keyframes zglow{0%,100%{box-shadow:0 0 0 0 rgba(255,227,154,.55)}50%{box-shadow:0 0 0 9px rgba(255,227,154,0)}}
+.zsealed{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 6px;color:#fff;font-weight:700;font-size:15px}
+.zsealed svg{width:92px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));animation:zbob 3s ease-in-out infinite}
+.zlist .ltr{position:relative;padding:20px 20px 16px 22px;border-radius:14px;color:#3a2a1c;border:1px solid #e5d6b8;
+ background:linear-gradient(160deg,#fffaf0,#fff3dc);box-shadow:0 12px 26px rgba(10,16,70,.38);animation:zopen .7s cubic-bezier(.2,1.2,.3,1) both;transform-origin:top center;overflow:hidden}
+.zlist .ltr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(135deg,#e23b4d 0 8px,#fff8ea 8px 14px,#2f6fd0 14px 22px,#fff8ea 22px 28px)}
+.zlist .ltr p{font:600 18px/28px var(--hf);color:#3a2a1c;margin:0 0 8px;padding-right:34px}
+.zlist .ltr small{color:#8a3b2a;font-weight:700;font-size:15px}
+.lseal{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a78,#c42336);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 8px rgba(120,10,25,.45)}
+@keyframes zopen{0%{opacity:0;transform:translateY(24px) scale(.94) rotateX(-40deg)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.zbox,.zlid,.zsp path,.zpick .zdb,.zsealed svg{animation:none}}
+</style>
 </body>
 </html>
