@@ -828,10 +828,10 @@ const loadAll=async()=>{if(API_URL){try{const d=await(await fetch(API_URL)).json
  const COL=['#ff6a78','#ffd36b','#7cc8ff','#ffffff','#9df0b8','#ff9ee0'];
  const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
  const svg=$('tsvg'),bg=$('tbulbs');let list=[],cur=-1,hold=0,newKey='';
- const show=i=>{cur=i;const w=list[i];if(!w)return;$('tbt').textContent=w.text;$('tbf').textContent='— '+(w.from||'Нууц найзаас');bg.querySelectorAll('.tb').forEach((e,k)=>e.classList.toggle('on',k===i))};
+ const show=i=>{cur=i;const w=list[i];if(!w)return;const bb=$('tbub');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');$('tbt').textContent=w.text;$('tbf').textContent='— '+(w.from||'Нууц найзаас');bg.querySelectorAll('.tb').forEach((e,k)=>e.classList.toggle('on',k===i))};
  const render=()=>{const real=store.z.filter(m=>m.to==='#хүсэл'&&m.text).map(m=>({text:m.text,from:m.from}));
   list=SEED.map(([text,from])=>({text,from})).concat(real).slice(-48);bg.textContent='';
-  list.forEach((w,i)=>{const h=hash(w.text+i),ry=60+(h%1000)/1000*215,half=(ry-36)/2*.82,rx=150+(((h>>10)%1000)/1000*2-1)*half;
+  list.forEach((w,i)=>{const h=hash(w.text+i),ry=70+(h%1000)/1000*205,hw=ry<128?(ry-32)*.75:ry<208?42+(ry-128)*.7:62+(ry-208)*.775,rx=150+(((h>>>10)%1000)/1000*2-1)*hw*.78;
    const cc=document.createElementNS('http://www.w3.org/2000/svg','circle');cc.setAttribute('cx',rx.toFixed(1));cc.setAttribute('cy',ry.toFixed(1));cc.setAttribute('r',6);cc.setAttribute('fill',COL[h%COL.length]);cc.setAttribute('class','tb'+(w.text+w.from===newKey?' new':''));cc.style.animationDelay=((h%20)/10)+'s';cc.style.filter='drop-shadow(0 0 5px '+COL[h%COL.length]+')';
    cc.addEventListener('click',()=>{hold=Date.now()+14000;show(i)});bg.appendChild(cc)});
   $('tcount').textContent='Мод дээр одоогоор '+list.length+' хүсэл гэрэлтэж байна.';if(cur<0||cur>=list.length)cur=0;show(Math.min(cur,list.length-1))};
@@ -1201,5 +1201,17 @@ window.__autoScrollReady=function(){ui('pause')};
 .tcount{text-align:center;color:var(--soft);font-size:15px;margin:12px 0 0}
 @media(min-width:700px){.advg{grid-template-columns:repeat(8,1fr);max-width:720px}.advc{max-width:720px}}
 @media(prefers-reduced-motion:reduce){.advd.today,.tb,.tstar,</style>
+<style id="ideas2">
+.tbub.pop{animation:tpop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes tpop{0%{transform:scale(.85) translateX(-12px);opacity:.3}100%{transform:none;opacity:1}}
+@media(min-width:760px){
+ .wtw{display:flex;align-items:center;justify-content:center;gap:26px;max-width:780px}
+ .wtw svg{flex:0 0 360px;width:360px}
+ .wtw .tbub{position:relative;flex:1 1 0;max-width:300px;margin:0;min-height:96px;text-align:left}
+ .wtw .tbub::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-12px;border:12px solid transparent;border-left:0;border-right-color:#fff8ea}
+ .tbub p{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.tbub.pop{animation:none}}
+</style>
 </body>
 </html>
