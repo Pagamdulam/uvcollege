@@ -211,14 +211,42 @@ h2{font-size:clamp(34px,5vw,48px);color:#ffd36b}
 .cd span{font-size:14px;font-weight:700;opacity:.92}
 #cdDone{display:none;margin-top:24px;font:26px Lobster,serif;color:var(--green)}
 </style>
-<section class="band" style="background:var(--navy2)">
-  <h2 class="rv">Баяр хүртэл</h2>
-  <div class="cd rv" id="cd">
-    <div style="--c:var(--red)"><b id="cdD">0</b><span>өдөр</span></div><div style="--c:var(--green)"><b id="cdH">0</b><span>цаг</span></div>
-    <div style="--c:#e79a0c"><b id="cdM">0</b><span>минут</span></div><div style="--c:var(--blue)"><b id="cdS">0</b><span>секунд</span></div>
+<section class="band bh" id="bhsec" style="background:var(--navy2)">
+  <div class="bhbox rv">
+    <div class="bhtop"><span class="bhfl">🎄</span><span class="bhk">ШИНЭ ЖИЛИЙН БАЯР</span><span class="bhfl">🎁</span></div>
+    <h2 class="bhh">Баяр хүртэл</h2>
+    <div class="cd" id="cd">
+      <div class="bhc"><b id="cdD">0</b><span>өдөр</span></div><i>:</i>
+      <div class="bhc"><b id="cdH">0</b><span>цаг</span></div><i>:</i>
+      <div class="bhc"><b id="cdM">0</b><span>минут</span></div><i>:</i>
+      <div class="bhc bhs"><b id="cdS">0</b><span>секунд</span></div>
+    </div>
+    <p class="bhn" id="bhn"></p>
+    <div class="bhd"><span>📅 12-р сарын 24 · 17:00</span><span>📍 Арвай Кассандра ресторан</span></div>
+    <div id="cdDone">Баяр эхэлжээ — тавтай морилно уу!</div>
   </div>
-  <div id="cdDone">Баяр эхэлжээ — тавтай морилно уу!</div>
 </section>
+<style id="bhcss">
+.bh{padding:34px 14px 40px}
+.bhbox{position:relative;max-width:640px;margin:0 auto;padding:24px 14px 22px;text-align:center;border-radius:32px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:2px solid rgba(255,227,154,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 0 0 6px rgba(255,211,107,.12),0 20px 50px rgba(8,14,50,.45);animation:bhg 3s ease-in-out infinite}
+@keyframes bhg{0%,100%{box-shadow:0 0 0 6px rgba(255,211,107,.10),0 20px 50px rgba(8,14,50,.45)}50%{box-shadow:0 0 0 12px rgba(255,211,107,.22),0 20px 60px rgba(255,190,80,.28)}}
+.bhtop{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:6px}
+.bhk{display:inline-block;padding:7px 12px;border-radius:30px;background:linear-gradient(90deg,#e23b4d,#ff7a3d);color:#fff;font:800 11px var(--hf);letter-spacing:.3px;white-space:nowrap}
+.bhfl{font-size:24px;animation:bhw 2s ease-in-out infinite}.bhfl:last-child{animation-delay:.6s}
+@keyframes bhw{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg) scale(1.15)}}
+.bhh{margin:4px 0 16px;font:800 clamp(34px,10vw,54px)/1.1 var(--hf);color:#fff;text-shadow:0 0 22px rgba(255,211,107,.55)}
+.bh .cd{display:flex;justify-content:center;align-items:flex-start;gap:5px;margin:0}
+.bh .cd div.bhc{background:linear-gradient(160deg,#16286e,#0b1440)!important;color:#fff!important;border:1px solid rgba(255,227,154,.6)!important;border-radius:20px!important;aspect-ratio:auto!important;width:auto!important;height:auto!important;flex:1;max-width:122px;min-width:0;padding:13px 2px 10px;border-radius:20px;background:linear-gradient(160deg,#16286e,#0b1440);border:1px solid rgba(255,227,154,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 20px rgba(0,0,0,.35)}
+.bh .cd .bhc b{color:#ffd36b!important;display:block;font:800 clamp(30px,9.5vw,54px)/1 var(--hf);color:#ffd36b;text-shadow:0 0 18px rgba(255,200,80,.6);font-variant-numeric:tabular-nums}
+.bh .cd .bhc span{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#cfd8ff}
+.bh .cd i{font:800 clamp(22px,6vw,34px) var(--hf);color:#ffd36b;opacity:.75;margin-top:14px;font-style:normal;animation:ztw 1s steps(2) infinite}
+.bh .cd .bhs b{animation:bhp 1s ease-in-out infinite}
+@keyframes bhp{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.bhn{margin:14px 0 8px;font:800 clamp(17px,4.6vw,21px) var(--hf);color:#ffe39a;min-height:26px}
+.bhd{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.bhd span{padding:8px 14px;border-radius:30px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:15px}
+@media(prefers-reduced-motion:reduce){.bhbox,.bhfl,.bh .cd i,.bh .cd .bhs b{animation:none}}
+</style>
 
 <style>
 .det{max-width:740px;margin:30px auto 0;display:grid;gap:14px;text-align:left}
@@ -905,6 +933,9 @@ const T=Date.UTC(2026,11,24,9,0,0),z=n=>String(n).padStart(2,'0');
 const tick=()=>{const s=Math.floor((T-Date.now())/1000);
   if(s<=0){$('cd').style.display='none';$('cdDone').style.display='block';return}
   $('cdD').textContent=Math.floor(s/86400);$('cdH').textContent=z(Math.floor(s%86400/3600));$('cdM').textContent=z(Math.floor(s%3600/60));$('cdS').textContent=z(s%60)};
+const bhTxt=()=>{const d=Math.floor((T-Date.now())/86400e3),n=$('bhn');if(!n)return;n.textContent=T-Date.now()<=0?'':d>=2?'🎉 Зөвхөн '+d+' өдөр үлдлээ! Бүгдээрээ ирээрэй!':d>=1?'🔥 Маргааш гэлтгүй, 1 өдөр үлдлээ!':'🔥 Өнөөдөр баяр болно! Бүгдээрээ ирээрэй!'};
+bhTxt();setInterval(bhTxt,60000);
+{let f=0;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!f){f=1;setTimeout(()=>{try{const r=e.target.getBoundingClientRect();window.__burst&&window.__burst(r.left+r.width/2,r.top+40,90)}catch(x){}},500)}}),{threshold:.6}).observe($('bhsec'))}
 tick();setInterval(tick,1000);
 $('calLink').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Шинэ жилийн баяр — Политехник коллеж')+'&dates=20261224T090000Z/20261224T150000Z&location='+encodeURIComponent('Арвай Кассандра ресторан, Арвайхээр')+'&details='+encodeURIComponent('Зохион байгуулагч: Барилгын баг');
 
