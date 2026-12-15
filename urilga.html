@@ -167,6 +167,18 @@ h2{font-size:clamp(34px,5vw,48px);color:#ffd36b}
 .nav button{width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 6px 0 -1px var(--red2)}
 .nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
+<section class="band cds" id="cdsec">
+  <div class="cdbox rv">
+    <p class="cdk">✨ Шинэ 2027 он гартал ✨</p>
+    <div class="cdt" id="cdt" role="timer" aria-live="off">
+      <div><b id="cd-d">--</b><span>өдөр</span></div><i>:</i>
+      <div><b id="cd-h">--</b><span>цаг</span></div><i>:</i>
+      <div><b id="cd-m">--</b><span>минут</span></div><i>:</i>
+      <div><b id="cd-s">--</b><span>секунд</span></div>
+    </div>
+    <p class="cdn" id="cdn"></p>
+  </div>
+</section>
 <section class="band" style="background:var(--navy)">
   <h2 class="rv">Хамтдаа дурсамж бүтээсэн он жилүүд</h2>
   <p class="lead rv">1974 оноос өнөөг хүртэл — бидний дурсамжийн хуудаснаас. Зураг дээр дарж томруулан үзэж, татаж аваарай.</p>
@@ -341,6 +353,37 @@ h2{font-size:clamp(34px,5vw,48px);color:#ffd36b}
 .top li:nth-child(-n+3){background:linear-gradient(100deg,rgba(255,221,0,.32),rgba(242,101,34,.28));border:1px solid rgba(255,221,0,.45)}
 .top li:nth-child(-n+3)::before{opacity:1;color:#ffdd00}
 </style>
+<section class="band adv" id="advsec">
+  <h2 class="rv">Шинэ жилийн хоногийн хуанли</h2>
+  <p class="advsub rv">Өдөр бүр нэг хаалга нээгдэнэ. Өнөөдрийн хаалгыг нээж, сайхан үг, жижиг даалгавраа аваарай.</p>
+  <div class="advg rv" id="advg"></div>
+  <div class="advc" id="advc" aria-live="polite"></div>
+</section>
+<section class="band wtree" id="treesec">
+  <h2 class="rv">Хамт олны хүслийн мод</h2>
+  <p class="advsub rv">Шинэ жилд хүсэх нэг хүслээ бичээд модонд гэрэл болгон өлгөөрэй. Гэрэл дээр дарж бусдын хүслийг уншаарай.</p>
+  <div class="wtw rv">
+    <svg id="tsvg" viewBox="0 0 300 330" role="img" aria-label="Хүслийн мод">
+      <defs><radialGradient id="tglow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="tg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e5b"/><stop offset="1" stop-color="#1b6b3f"/></linearGradient></defs>
+      <ellipse cx="150" cy="150" rx="150" ry="160" fill="url(#tglow)"/>
+      <rect x="136" y="268" width="28" height="36" rx="4" fill="#7a4a2a"/>
+      <path d="M150 32 L222 128 L192 128 L248 208 L212 208 L274 288 L26 288 L88 208 L52 208 L108 128 L78 128 Z" fill="url(#tg1)"/>
+      <path d="M150 32 L222 128 L192 128 L248 208 L212 208 L274 288" fill="none" stroke="#5bd08c" stroke-opacity=".5" stroke-width="2"/>
+      <ellipse cx="150" cy="306" rx="118" ry="14" fill="#fff" fill-opacity=".85"/>
+      <g class="tstar"><path d="M150 6l6 14 15 1-12 10 4 15-13-8-13 8 4-15-12-10 15-1z" fill="#ffd36b"/></g>
+      <g id="tbulbs"></g>
+    </svg>
+    <div class="tbub" id="tbub" aria-live="polite"><p id="tbt">Гэрэл дээр дарж хүслийг уншаарай</p><small id="tbf"></small></div>
+  </div>
+  <form class="tf rv" id="tform" novalidate>
+    <input id="twish" maxlength="90" placeholder="Миний шинэ жилийн хүсэл…" aria-label="Хүсэл">
+    <input id="tname" maxlength="30" placeholder="Нэр (заавал биш)" aria-label="Нэр">
+    <button type="submit" id="tsend" class="gbtn">🌟 Хүсэл өлгөх</button>
+    <div class="zmsg" id="tmsg" role="status"></div>
+  </form>
+  <p class="tcount" id="tcount"></p>
+</section>
 <section class="band fun">
   <h2 class="rv">Хөгжөөнт булан</h2>
   <div class="gc rv">
@@ -752,18 +795,58 @@ const send=async o=>{if(API_URL){await fetch(API_URL,{method:'POST',mode:'no-cor
 let onData=[];
 const loadAll=async()=>{if(API_URL){try{const d=await(await fetch(API_URL)).json();store.z=(d.zurvas||[]).map(r=>({to:norm(r.to),from:norm(r.from),text:norm(r.text)}));store.o=(d.onoo||[]).map(r=>({name:norm(r.name),score:+r.score||0}))}catch(e){}}
   else{store.z=lsGet('nyp-z');store.o=lsGet('nyp-o')}onData.forEach(f=>f())};
+// countdown, advent calendar, wish tree
+{const TARGET=Date.UTC(2026,11,31,16,0,0);const pad=n=>String(n).padStart(2,'0');let fired=false;
+ const tick=()=>{const d=TARGET-Date.now(),box=$('cdsec').querySelector('.cdbox');
+  if(d<=0){box.classList.add('fin');$('cdt').style.display='none';box.querySelector('.cdk').textContent='🎉 Шинэ 2027 оны мэнд хүргэе! 🎉';$('cdn').textContent='Хамт олон бүгдэд аз жаргал, эрүүл энх, амжилт хүсье!';
+   if(!fired){fired=true;try{window.__burst&&window.__burst(innerWidth/2,innerHeight/3,160)}catch(e){}}return}
+  const t=Math.floor(d/1000);$('cd-d').textContent=Math.floor(t/86400);$('cd-h').textContent=pad(Math.floor(t%86400/3600));$('cd-m').textContent=pad(Math.floor(t%3600/60));$('cd-s').textContent=pad(t%60);
+  $('cdn').textContent=d<86400e3?'Шинэ жил маргааш гэлтгүй, өнөөдөр ирнэ!':'Хуучин жилээ дүгнэж, шинэ жилд бэлдэцгээе.'};
+ tick();setInterval(tick,1000)}
+{const MSG=['Арванхоёрдугаар сарын мэнд! Жилийн сүүлчийн сар сайхан үйл, инээмсэглэлээр дүүрэг.','Өнөөдөр хамт ажиллагчдаа нэг сайхан үг хэлээрэй.','Өнгөрсөн жилдээ хийсэн хамгийн сайхан үйлээ эргэн санаарай.','Нэг аяга халуун цай ууж, таван минут амраарай.','Баярлалаа гэж хэлэх нэг хүнээ сонгоорой.','Сурагчдаасаа нэгийг нь магтаж үзээрэй. Тэр өдрийг нь гэрэлтүүлнэ.','Цас унавал түүнийг харж, хэдэн секунд зөөлөн амьсгалаарай.','Өнөөдөр өөрийгөө бага зэрэг эрхлүүлээрэй. Та үүнийг хүртэх ёстой.','Хамт олноороо нэг зураг авахыг санал болгоорой.','Эрүүл мэнд бол хамгийн том баялаг. Өнөөдөр нэг удаа алхаарай.','Хуучин нэг найзаа санаж мэндлээрэй.','Шинэ жилд биелүүлэх хүслээ нэг өгүүлбэрээр бичээрэй.','Хичээл заахад тус болсон нэг зүйлээ хамт олонтойгоо хуваалцаарай.','Өвөл урт ч хавар заавал ирнэ.','Сайхан үг цаг агаарыг ч дулаацуулдаг. Нэгийг нь хэлээрэй.','Гэр бүлийнхэндээ өнөөдөр илүү цаг гаргаарай.','Өнөөдөр хэн нэгэнд тусаарай. Жижиг тусламж ч бай болно.','Хуучин жилээс сурсан хамгийн том сургамжаа бичээрэй.','Хамт олноороо шинэ жилийн дуу сонсоорой.','Бүтэлгүйтэл бол сурах боломж. Өнөөдөр өөртөө уучлал өгөөрэй.','Урт шөнийн өмнө нэг сайхан ном уншаарай.','Өвлийн хамгийн урт шөнө өнгөрлөө. Одоо өдөр уртсах болно!','Шинэ жилийн бэлэг бэлдэж эхэлсэн үү? Хамгийн үнэтэй бэлэг бол цаг хугацаа.','Амжилтаа тэмдэглэж, өөрийгөө шагнаарай.','Өнөөдөр ажлаа эрт дуусгаад гэр бүлтэйгээ цагийг өнгөрөөгөөрэй.','Шинэ жилд хийх гурван зүйлээ бичээрэй.','Хамт олноо хүндэтгэн дэмжиж, нэг нэгэндээ тусаарай.','Жилийн сүүлчийн долоо хоног. Багаар хийсэн нэг амжилтаа дурсаарай.','Нэг хүнийг уучлаад сэтгэлээ хөнгөлөөрэй.','Хоёр өдрийн дараа шинэ он гарна. Гэр орноо цэвэрлээд бэлтгэлээ хангаарай.','Өнөөдөр шинэ жилийн өмнөх өдөр. Хуучин жилээ талархалтайгаар үдэж, 2027 онд сайн сайхныг хүлээн авцгаая!'];
+ const ub=new Date(Date.now()+8*3600e3),Y=ub.getUTCFullYear(),M=ub.getUTCMonth(),D=ub.getUTCDate();
+ const last=(Y>2026||(Y===2026&&M>11))?31:(Y===2026&&M===11?D:0);
+ let opened=[];try{opened=JSON.parse(localStorage.getItem('nyp-adv')||'[]')}catch(e){}
+ const g=$('advg'),c=$('advc');
+ const show=n=>{c.textContent='';const d=document.createElement('div'),h=document.createElement('h5'),p=document.createElement('p'),k=document.createElement('span');d.className='ltr';h.textContent='12-р сарын '+n;p.textContent=MSG[n-1];k.className='lseal';k.textContent='❄';d.append(k,h,p);c.appendChild(d)};
+ for(let n=1;n<=31;n++){const b=document.createElement('button');b.type='button';b.className='advd';b.textContent=n;b.setAttribute('aria-label','12-р сарын '+n+'-ны хаалга');
+  if(n>last)b.classList.add('lock');else if(n===last&&Y===2026&&M===11)b.classList.add('today');
+  if(opened.includes(n)&&n<=last)b.classList.add('opened');
+  b.onclick=()=>{if(n>last){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');c.textContent='';const d=document.createElement('div');d.className='ltr';const p=document.createElement('p');p.textContent='Энэ хаалга 12-р сарын '+n+'-нд нээгдэнэ. Тэвчээртэй хүлээгээрэй! ⏳';d.appendChild(p);c.appendChild(d);return}
+   if(!opened.includes(n)){opened.push(n);try{localStorage.setItem('nyp-adv',JSON.stringify(opened))}catch(e){};const r=b.getBoundingClientRect();try{window.__burst&&window.__burst(r.left+r.width/2,r.top+r.height/2,60)}catch(e){}}
+   b.classList.add('opened');b.classList.remove('today');show(n)};
+  g.appendChild(b)}}
+{const SEED=[['Хамт олон бүгдээрээ эрүүл энх, аз жаргалтай байх болтугай!','Коллеж'],['Сурагч бүрийн мөрөөдөл биелэг.','Коллеж'],['Шинэ жил бидэнд шинэ амжилт авчирна.','Коллеж'],['Гэр бүл бүрт дулаан, тайван байдал оршиг.','Коллеж'],['Коллеж маань улам цэцэглэн хөгжинө.','Коллеж']];
+ const COL=['#ff6a78','#ffd36b','#7cc8ff','#ffffff','#9df0b8','#ff9ee0'];
+ const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+ const svg=$('tsvg'),bg=$('tbulbs');let list=[],cur=-1,hold=0,newKey='';
+ const show=i=>{cur=i;const w=list[i];if(!w)return;$('tbt').textContent=w.text;$('tbf').textContent='— '+(w.from||'Нууц найзаас');bg.querySelectorAll('.tb').forEach((e,k)=>e.classList.toggle('on',k===i))};
+ const render=()=>{const real=store.z.filter(m=>m.to==='#хүсэл'&&m.text).map(m=>({text:m.text,from:m.from}));
+  list=SEED.map(([text,from])=>({text,from})).concat(real).slice(-48);bg.textContent='';
+  list.forEach((w,i)=>{const h=hash(w.text+i),ry=60+(h%1000)/1000*215,half=(ry-36)/2*.82,rx=150+(((h>>10)%1000)/1000*2-1)*half;
+   const cc=document.createElementNS('http://www.w3.org/2000/svg','circle');cc.setAttribute('cx',rx.toFixed(1));cc.setAttribute('cy',ry.toFixed(1));cc.setAttribute('r',6);cc.setAttribute('fill',COL[h%COL.length]);cc.setAttribute('class','tb'+(w.text+w.from===newKey?' new':''));cc.style.animationDelay=((h%20)/10)+'s';cc.style.filter='drop-shadow(0 0 5px '+COL[h%COL.length]+')';
+   cc.addEventListener('click',()=>{hold=Date.now()+14000;show(i)});bg.appendChild(cc)});
+  $('tcount').textContent='Мод дээр одоогоор '+list.length+' хүсэл гэрэлтэж байна.';if(cur<0||cur>=list.length)cur=0;show(Math.min(cur,list.length-1))};
+ onData.push(render);
+ setInterval(()=>{if(Date.now()<hold||!list.length)return;show((cur+1)%list.length)},5000);
+ $('tform').addEventListener('submit',async e=>{e.preventDefault();const text=norm($('twish').value),from=norm($('tname').value),msg=$('tmsg');
+  if(!text){msg.textContent='Хүслээ бичнэ үү.';$('twish').focus();return}
+  $('tsend').disabled=true;msg.textContent='Өлгөж байна…';
+  try{await send({type:'zurvas',to:'#хүсэл',from,text});store.z.push({to:'#хүсэл',from,text});if(!API_URL)lsSet('nyp-z',store.z);newKey=text+from;$('twish').value='';msg.textContent='Таны хүсэл модонд гэрэлтлээ! ✨';render();hold=Date.now()+14000;show(list.length-1);const r=svg.getBoundingClientRect();try{window.__burst&&window.__burst(r.left+r.width/2,r.top+r.height*.5,110)}catch(e2){}}
+  catch(err){msg.textContent='Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'}
+  $('tsend').disabled=false});render()}
 // message board
 {let sel='';const key=n=>n.toLowerCase();
- const render=()=>{const g=new Map();for(const m of store.z){if(!m.to||!m.text)continue;const k=key(m.to);if(!g.has(k))g.set(k,{name:m.to,list:[]});g.get(k).list.push(m)}
+ const render=()=>{const g=new Map();for(const m of store.z){if(!m.to||!m.text||m.to==='#хүсэл')continue;const k=key(m.to);if(!g.has(k))g.set(k,{name:m.to,list:[]});g.get(k).list.push(m)}
   const arr=[...g.values()].sort((a,b)=>a.name.localeCompare(b.name,'mn'));
   const dl=$('znames');dl.textContent='';arr.forEach(a=>{const o=document.createElement('option');o.value=a.name;dl.appendChild(o)});
   const se=$('zsel');se.textContent='';const o0=document.createElement('option');o0.value='';o0.textContent=arr.length?'Нэрээ сонгоно уу…':'Одоогоор зурвас алга';se.appendChild(o0);
   arr.forEach(a=>{const o=document.createElement('option');o.value=key(a.name);o.textContent=a.name+'  ·  '+a.list.length+' зурвас';se.appendChild(o)});se.value=g.has(sel)?sel:'';se.disabled=!arr.length;
-  {const bd=$('zbadge');bd.textContent='';if(arr.length){[['👥',arr.length,'хүнд'],['✉️',store.z.filter(m=>m.to&&m.text).length,'зурвас']].forEach(([i,n,t])=>{const p=document.createElement('span');p.className='zb';const e=document.createElement('i');e.textContent=i;const b=document.createElement('b');b.textContent=n;const u=document.createElement('u');u.textContent=t;p.append(e,b,u);bd.appendChild(p)})}$('zsum').textContent=arr.length?'':'Анхны зурвасыг та илгээгээрэй.'}
+  {const bd=$('zbadge');bd.textContent='';if(arr.length){[['👥',arr.length,'хүнд'],['✉️',store.z.filter(m=>m.to&&m.text&&m.to!=='#хүсэл').length,'зурвас']].forEach(([i,n,t])=>{const p=document.createElement('span');p.className='zb';const e=document.createElement('i');e.textContent=i;const b=document.createElement('b');b.textContent=n;const u=document.createElement('u');u.textContent=t;p.append(e,b,u);bd.appendChild(p)})}$('zsum').textContent=arr.length?'':'Анхны зурвасыг та илгээгээрэй.'}
   const zl=$('zlist');zl.textContent='';const cur=g.get(sel);
   if(cur)cur.list.slice().reverse().forEach((m,i)=>{const d=document.createElement('div'),p=document.createElement('p'),s=document.createElement('small'),k=document.createElement('span');d.className='ltr';d.style.animationDelay=(i*.18)+'s';k.className='lseal';k.textContent='❄';p.textContent=m.text;s.textContent='— '+(m.from||'Нууц найзаас');d.append(k,p,s);zl.appendChild(d)});
   else if(arr.length){const d=document.createElement('div');d.className='zsealed';d.innerHTML='<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="6" y="10" width="108" height="68" rx="8" fill="#fff8ea"/><path d="M6 18l54 38 54-38" fill="none" stroke="#e5d6b8" stroke-width="3"/><circle cx="60" cy="52" r="13" fill="#e23b4d"/><path d="M60 44v16M52 52h16M54 46l12 12M66 46L54 58" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>Захидлууд таныг хүлээж байна</span>';zl.appendChild(d)}};
- onData.push(render);$('zdemo').hidden=!!API_URL;$('zsel').onchange=()=>{sel=$('zsel').value;render();if(sel){const r=$('zsel').parentNode.getBoundingClientRect();try{burst(r.left+r.width/2,r.top+r.height/2,90)}catch(e){}}};
+ onData.push(render);$('zdemo').hidden=!!API_URL;$('zsel').onchange=()=>{sel=$('zsel').value;render();if(sel){const r=$('zsel').parentNode.getBoundingClientRect();try{window.__burst&&window.__burst(r.left+r.width/2,r.top+r.height/2,90)}catch(e){}}};
  $('zf').addEventListener('submit',async e=>{e.preventDefault();const to=norm($('zto').value),from=norm($('zfrom').value),text=norm($('ztext').value),msg=$('zmsg');
   if(!to){msg.textContent='Хэнд илгээхээ бичнэ үү.';$('zto').focus();return}if(!text){msg.textContent='Зурвасаа бичнэ үү.';$('ztext').focus();return}
   $('zsend').disabled=true;msg.textContent='Илгээж байна…';
@@ -843,6 +926,7 @@ rs();addEventListener('resize',rs);
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const burst=(x,y,n=140)=>{if(red)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(Math.random()*9+4)*D;
   cf.push({x:x*D,y:y*D,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8*D,w:(Math.random()*6+5)*D,h:(Math.random()*4+3)*D,c:COLS[i%6],r:Math.random()*6,vr:Math.random()*.3-.15,life:0})}};
+window.__burst=burst;
 let tp=[],tpLast=0;const spark=e=>{if(red||(e.target&&e.target.id==='game'))return;const n=performance.now();if(n-tpLast<45)return;tpLast=n;for(let i=0;i<2;i++)tp.push({x:e.clientX*D+(Math.random()-.5)*16*D,y:e.clientY*D+(Math.random()-.5)*16*D,vx:(Math.random()-.5)*1.6*D,vy:(-.6-Math.random()*1.2)*D,a:1,s:(10+Math.random()*14)*D,rot:Math.random()*6,vr:(Math.random()-.5)*.08,k:Math.floor(Math.random()*4)})};
 addEventListener('pointermove',spark,{passive:true});addEventListener('pointerdown',spark,{passive:true});
 let fwp=[],fwNext=1.5,heroOn=true;const FC=['#f26522','#ffdd00','#41ad49','#ff5a4d','#7ea2ff','#ffffff'];
@@ -1063,6 +1147,59 @@ window.__autoScrollReady=function(){ui('pause')};
 .lseal{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a78,#c42336);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 8px rgba(120,10,25,.45)}
 @keyframes zopen{0%{opacity:0;transform:translateY(24px) scale(.94) rotateX(-40deg)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.zbox,.zlid,.zsp path,.zpick .zdb,.zsealed svg{animation:none}}
+</style>
+<style id="ideas">
+.cds{padding:10px 16px 36px;text-align:center}
+.cdbox{max-width:620px;margin:0 auto;padding:22px 14px 20px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:1px solid var(--gb);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 44px rgba(8,14,50,.35)}
+.cdk{margin:0 0 14px;font:800 17px var(--hf);letter-spacing:.3px;color:#ffe39a}
+.cdt{display:flex;justify-content:center;align-items:flex-start;gap:6px}
+.cdt>div{min-width:0;flex:1;max-width:120px;padding:12px 4px 10px;border-radius:18px;background:linear-gradient(160deg,#16286e,#0f1b4d);border:1px solid rgba(255,227,154,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.3)}
+.cdt b{display:block;font:800 clamp(30px,9vw,52px)/1 var(--hf);color:#ffd36b;text-shadow:0 0 18px rgba(255,200,80,.5);font-variant-numeric:tabular-nums}
+.cdt span{display:block;margin-top:6px;font-size:13px;color:#cfd8ff;font-weight:700}
+.cdt i{font:800 clamp(22px,6vw,34px) var(--hf);color:#ffd36b;opacity:.7;margin-top:12px;animation:ztw 1s steps(2) infinite}
+.cdn{margin:14px 0 0;color:#fff;font-weight:700;font-size:15px;min-height:20px}
+.cdbox.fin .cdk{font-size:22px}
+.adv,.wtree{padding-top:40px}
+.advsub{max-width:560px;margin:6px auto 18px;text-align:center;color:var(--soft);font-size:16px;line-height:1.55}
+.advg{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;max-width:560px;margin:0 auto}
+.advd{position:relative;aspect-ratio:1/1.08;border:0;border-radius:14px;padding:0;cursor:pointer;color:#fff;font:800 clamp(18px,5vw,26px) var(--hf);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 -4px 0 rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;transition:transform .2s}
+.advd:nth-child(4n+1){background:linear-gradient(160deg,#ff6a78,#c42336)}
+.advd:nth-child(4n+2){background:linear-gradient(160deg,#3fbf7a,#1b7f4a)}
+.advd:nth-child(4n+3){background:linear-gradient(160deg,#ffcb5c,#e8942a);color:#5a2a08}
+.advd:nth-child(4n){background:linear-gradient(160deg,#5b8cff,#2a4fc4)}
+.advd:active{transform:scale(.94)}
+.advd.lock{filter:saturate(.45) brightness(.8);cursor:not-allowed}
+.advd.lock::after{content:"🔒";position:absolute;right:4px;bottom:2px;font-size:12px}
+.advd.opened{filter:none;background:linear-gradient(160deg,#fff8ea,#ffe9bf)!important;color:#9a2b3a;box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 0 0 2px #e5c27a}
+.advd.opened::after{content:"❄";position:absolute;right:5px;bottom:2px;font-size:12px;color:#5b8cff}
+.advd.today{animation:advp 1.6s ease-in-out infinite}
+@keyframes advp{0%,100%{box-shadow:0 6px 14px rgba(0,0,0,.28),0 0 0 0 rgba(255,227,154,.8)}50%{box-shadow:0 6px 14px rgba(0,0,0,.28),0 0 0 9px rgba(255,227,154,0)}}
+.advd.shake{animation:advs .4s}
+@keyframes advs{0%,100%{transform:none}25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+.advc{max-width:560px;margin:16px auto 0}
+.advc .ltr{position:relative;padding:20px 22px 16px 24px;border-radius:14px;color:#3a2a1c;border:1px solid #e5d6b8;background:linear-gradient(160deg,#fffaf0,#fff3dc);box-shadow:0 12px 26px rgba(10,16,70,.38);animation:zopen .7s cubic-bezier(.2,1.2,.3,1) both;overflow:hidden;text-align:left}
+.advc .ltr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(135deg,#e23b4d 0 8px,#fff8ea 8px 14px,#2f6fd0 14px 22px,#fff8ea 22px 28px)}
+.advc .ltr h5{margin:0 0 6px;font:800 14px var(--hf);color:#c42336;letter-spacing:.3px}
+.advc .ltr p{margin:0;font:600 18px/1.6 var(--hf);color:#3a2a1c;padding-right:34px}
+.advc .ltr .lseal{right:12px;top:12px}
+.wtw{position:relative;max-width:380px;margin:0 auto}
+.wtw svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 12px 22px rgba(0,0,0,.3))}
+.tstar{animation:ztw 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tb{cursor:pointer;transform-box:fill-box;transform-origin:center;animation:tbt 2.4s ease-in-out infinite}
+.tb:hover,.tb.on{transform:scale(1.6)}
+.tb.new{animation:tbn .9s cubic-bezier(.2,1.6,.4,1) both,tbt 2.4s 1s ease-in-out infinite}
+@keyframes tbt{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes tbn{0%{transform:scale(0)}100%{transform:scale(1)}}
+.tbub{margin:10px auto 0;padding:14px 18px;border-radius:18px;background:#fff8ea;color:#3a2a1c;text-align:center;box-shadow:0 10px 24px rgba(10,16,70,.35);min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:transform .2s}
+.tbub p{margin:0;font:600 17px/1.5 var(--hf)}.tbub small{color:#8a3b2a;font-weight:700;font-size:14px}
+.tf{max-width:440px;margin:18px auto 0;display:grid;gap:10px;text-align:left}
+.tf input{width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--gb);background:rgba(255,255,255,.16);color:#fff;font:600 17px var(--bf)}
+.tf input::placeholder{color:rgba(255,255,255,.7)}
+.tf input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tf .gbtn{justify-self:center}
+.tcount{text-align:center;color:var(--soft);font-size:15px;margin:12px 0 0}
+@media(min-width:700px){.advg{grid-template-columns:repeat(8,1fr);max-width:720px}.advc{max-width:720px}}
+@media(prefers-reduced-motion:reduce){.advd.today,.tb,.tstar,.cdt i{animation:none}}
 </style>
 </body>
 </html>
