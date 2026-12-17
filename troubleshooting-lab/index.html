@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Оношилгооны лаборатори</title>
+<meta name="claude:search" content="Компьютерын техник хангамжийн гэмтэл оношлох лабораторийн симулятор: 9 гэмтэлтэй компьютер, үйлчлүүлэгчийн гомдол, шалгалтын үйлдлүүд (beep сонсох, EZ Debug LED, мультиметр, BIOS, HWMonitor, CrystalDiskInfo), таамаг дэвшүүлж засвар сонгоно. 6 алхмын арга зүйгээр оношилгооны хуудас автоматаар бөглөгдөнө, оноо гарна. Troubleshooting lab, PC repair simulator.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: засварын газрын ажлын ширээ, тайван, мэргэжлийн
+   IDEA: засварын тасалбар (ticket) + шалгалтын бүртгэл
+   PICTURE: компьютерын төлөв (сэнс, гэрэл, дэлгэц) ба шалгалтын бүртгэлийн хүснэгт
+   COLOUR and TYPE: цагаан ширээ, эх хавтангийн ногоон, анхааруулгын улаан; IBM Plex
+   LAYOUT: гарчиг, тасалбарын жагсаалт, нэг тасалбарын ажлын талбар */
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#111613);--panel:light-dark(#fff,#1a221d);--ink:light-dark(#151b17,#e7eee9);--mute:light-dark(#5b665e,#9fb0a4);--line:light-dark(#d6ddd8,#2d3a31);--pcb:#14532d;--acc:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f7a3d,#5cc983);--amber:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(3vw,12px)}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--pcb);border-color:var(--pcb);color:#fff;font-weight:700}
+.note{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.4vw,22px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pcb);color:#eaf6ee;padding:22px 0 18px}
+header h1{font-size:clamp(26px,4.4vw,38px)}
+header p{margin:6px 0 0;color:#bfe3cb;max-width:70ch}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who input{padding:9px 12px;border-radius:10px;border:1px solid #2f6b45;background:#0f3d22;color:#fff;width:min(260px,100%)}
+.tot{font:500 20px "IBM Plex Mono",monospace;color:#fff}
+.tickets{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tickets button{min-height:38px;padding:4px 12px;background:#0f3d22;border-color:#2f6b45;color:#dff3e6;font-size:14px}
+.tickets button.on{background:#f2a900;border-color:#f2a900;color:#1a1205;font-weight:700}
+.tickets button.done{border-color:#5cc983}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Оношилгооны лаборатори</h1><p>Засварын газарт 9 гэмтэлтэй компьютер ирлээ. Шалгалт хийж, шалтгааныг тодорхойлоод зөв засварыг сонго. Шалгалт бүр бүртгэгдэнэ.</p></div>
+      <div class="who"><input id="nm" placeholder="Овог нэр" autocomplete="off"><span class="tot" id="tot">0 / 900</span></div>
+    </div>
+    <div class="tickets" id="tickets"></div>
+  </div>
+</header>
+
+<style>
+main{padding:18px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.ticket h2{font-size:22px}
+.complaint{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:light-dark(#fff7e0,#2c2612);border:1px solid light-dark(#f0d48a,#5a4a1c);font-size:16px}
+.pc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.st{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.st b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#9aa5a0}
+.dot.g{background:#2bdc5a;box-shadow:0 0 8px #2bdc5a}.dot.r{background:#ff4d3d;box-shadow:0 0 8px #ff4d3d}
+.steps{display:flex;gap:4px;margin:14px 0 0;flex-wrap:wrap}
+.steps span{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.steps span.on{background:var(--pcb);border-color:var(--pcb);color:#fff}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px}
+.acts button{text-align:left;font-size:15px}
+.acts button.used{border-color:var(--ok);background:light-dark(#eef8f1,#173222)}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+  <section class="card ticket" id="left"></section>
+  <section class="card" id="right"></section>
+</main>
+
+<style>
+.log{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.log td,.log th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.log th{font-size:13px;color:var(--mute);font-weight:500}
+.log td:first-child{white-space:nowrap;color:var(--mute);font:500 13px "IBM Plex Mono",monospace}
+.log tr.new td{background:light-dark(#fffbe8,#2a2612)}
+.bad{color:var(--acc);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 240px;min-height:44px}
+.out{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:500}
+.out.ok{background:light-dark(#e3f4e8,#173222);color:var(--ok)}
+.out.no{background:light-dark(#fbe7e5,#3a1c1a);color:var(--acc)}
+.report{white-space:pre-wrap;font:14px/1.5 "IBM Plex Mono",monospace;background:light-dark(#f5f7f5,#121a15);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+@media(max-width:600px){.log{font-size:14px}}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ACTS=[
+ ['ask','Үйлчлүүлэгчээс асуух'],['power','Тэжээлийн кабель, PSU унтраалга'],['boot','Асааж ажиглах'],['beep','Beep дохио сонсох'],
+ ['led','EZ Debug LED харах'],['meter','Мультиметрээр PSU хэмжих'],['bios','BIOS/UEFI-д орох'],['inside','Кейс нээж холболт шалгах'],
+ ['hwmon','HWMonitor (температур)'],['disk','CrystalDiskInfo (диск)']];
+const CAUSES=['Тэжээл (PSU, кабель)','Асаах товчны утас','RAM','Дэлгэц / дэлгэцийн кабель','CPU-ийн хөргөлт','CMOS батарей','Дискний кабель / ачаалах тохиргоо','Хэт халалт','Диск гэмтсэн'];
+const FIXES=['PSU-ийн унтраалгыг I болгож, тэжээлийн кабелийг сайн залгах','Асаах товчны утсыг эх хавтангийн F_PANEL (PWR_SW)-д зөв залгах','RAM-ыг сугалж, контактыг цэвэрлээд «тас» гартал дахин суулгах','Дэлгэцийн кабелийг график картын порт руу шилжүүлж залгах','CPU сэнсийг CPU_FAN залгуурт залгах','CMOS батарейг (CR2032) солиод цагаа тохируулах','SATA кабелийг залгаж, BIOS-д диск харагдаж байгааг шалгах','Хөргөлтийн тоосыг цэвэрлэж, термо пастыг солих','Өгөгдлийг нөөцлөөд дискийг солих','Процессорыг солих','Windows-ыг дахин суулгах'];
+const N='Хэвийн. Асуудал илрээгүй.';
+const CASES=[
+ {t:'Огт асахгүй',c:'«Нүүлгэж ирээд залгасан чинь огт асахгүй байна. Товч дарахад юу ч болохгүй.»',pc:['off','off','off'],cause:0,fix:0,
+  r:{ask:'Нүүлгэх үед компьютерын арын хэсгийг цэвэрлэсэн гэнэ.',power:'<span class="bad">PSU-ийн арын унтраалга «O» (унтраалттай) байрлалд байна.</span>',boot:'Сэнс эргэхгүй, ямар ч гэрэл асахгүй.',beep:'Ямар ч дохио гарахгүй.',led:'Эх хавтангийн гэрэл огт асахгүй.',meter:'<span class="bad">24 хөлт залгуур дээр хүчдэл 0 В.</span>',bios:'Компьютер асахгүй тул орох боломжгүй.'},
+  exp:'Хамгийн энгийн шалтгаанаас эхлэх зарчим: эхлээд залгуур, унтраалгыг шалгана. Эх хавтанд хүчдэл огт ирэхгүй бол асуудал тэжээлийн хэсэгт байна.'},
+ {t:'Товч дарахад хариу алга',c:'«Кейсийг тоос цэвэрлэх гэж онгойлгосон. Түүнээс хойш асаах товч ажиллахгүй байна.»',pc:['off','g','off'],cause:1,fix:1,
+  r:{ask:'Кейсийн урд самбарыг салгаж цэвэрлэсэн гэнэ.',power:'Тэжээлийн кабель залгаатай, унтраалга «I» байрлалд.',boot:'Асаах товч дарахад юу ч болохгүй. Гэхдээ эх хавтан дээрх жижиг гэрэл асаалттай.',beep:'Дохио гарахгүй, компьютер асахгүй байна.',led:'Эх хавтангийн тэжээлийн жижиг гэрэл асаалттай. Эх хавтанд хүчдэл ирж байна.',meter:'Standby +5 В хэвийн.',inside:'<span class="bad">Урд самбарын PWR_SW утас F_PANEL-ийн хөлөөс салсан байна.</span> Хоёр хөлийг халиваар богино холбоход компьютер асна.',bios:'Компьютер асахгүй тул орох боломжгүй.'},
+  exp:'Эх хавтан дээр гэрэл асаалттай бол тэжээл ирж байна. Тэгвэл асаах товчны дохио эх хавтанд хүрэхгүй байна гэсэн үг. PWR_SW хөлийг богино холбож шалгадаг.'},
+ {t:'Асаад хар дэлгэц, дуугарна',c:'«Өчигдөр дотор нь тоос цэвэрлэсэн. Өнөөдөр асаахаар сэнс эргэж, урт дуугараад дэлгэц гарахгүй байна.»',pc:['on','g','off'],cause:2,fix:2,
+  r:{ask:'Тоос цэвэрлэхдээ RAM-д гар хүрсэн байж магадгүй гэж хэлэв.',power:'Тэжээлийн кабель залгаатай.',boot:'Сэнс эргэнэ, дэлгэц гарахгүй.',beep:'<span class="bad">Урт дохио давтагдсаар байна (Award: RAM-ын алдаа).</span>',led:'<span class="bad">DRAM гэрэл асаалттай үлдсэн.</span>',meter:'+12 В, +5 В, +3.3 В хэвийн.',inside:'<span class="bad">RAM-ын нэг тал нь слотоос бага зэрэг гарсан байна.</span>',bios:'Дэлгэц гарахгүй тул орох боломжгүй.'},
+  exp:'Давтагдах урт дохио ба DRAM гэрэл хоёулаа RAM-ыг заана. Хамгийн түрүүнд RAM-ыг дахин суулгана, дараа нь нэг нэгээр нь туршина.'},
+ {t:'Дэлгэц «No signal»',c:'«Шинэ график карт суулгуулсан. Түүнээс хойш дэлгэц дээр No signal гэсэн бичиг гарч, юу ч харагдахгүй.»',pc:['on','g','off'],cause:3,fix:3,
+  r:{ask:'Дэлгэцийн кабелийг өмнөх шигээ залгасан гэнэ.',power:'Тэжээлийн кабель залгаатай.',boot:'Сэнс эргэнэ, дэлгэц «No signal» гэж харуулна.',beep:'1 богино дохио: POST хэвийн дууссан.',led:'Бүх гэрэл унтарсан. POST хэвийн.',meter:'Хүчдэлүүд хэвийн.',inside:'<span class="bad">Дэлгэцийн кабель эх хавтангийн HDMI-д залгаатай. График карт суусан үед эх хавтангийн порт ажиллахгүй.</span>',bios:'Дэлгэц гарахгүй тул харах боломжгүй.'},
+  exp:'1 богино дохио бол POST хэвийн гэсэн үг. Тиймээс асуудал дэлгэцийн гаралтад байна. Салангид график карттай бол кабелийг картын порт руу залгана.'},
+ {t:'CPU fan error',c:'«Асаах болгонд ямар нэг англи бичиг гараад F1 дарахыг шаарддаг.»',pc:['on','g','on'],cause:4,fix:4,
+  r:{ask:'Сүүлд шинэ хөргөгч суулгуулсан гэнэ.',boot:'<span class="bad">Дэлгэц дээр «CPU fan error! Press F1 to Resume» гэсэн бичиг гарна.</span>',beep:'1 богино дохио.',bios:'<span class="bad">CPU FAN Speed: N/A.</span> CPU-ийн температур 52°C.',inside:'<span class="bad">CPU сэнс SYS_FAN залгуурт залгагдсан байна.</span>',hwmon:'CPU 54°C, CPU сэнсний хурд 0 RPM гэж харуулна.'},
+  exp:'BIOS CPU_FAN залгуурын эргэлтийг хянадаг. Сэнс өөр залгуурт залгагдсан бол ажиллаж байсан ч алдаа гаргана.'},
+ {t:'Цаг байнга алдагдана',c:'«Асаах болгонд огноо 2009 он болчихдог, интернэт сайтууд нээгдэхгүй байна.»',pc:['on','g','on'],cause:5,fix:5,
+  r:{ask:'Компьютер 8 жилийн настай, удаан хугацаанд залгаагүй байсан гэнэ.',boot:'<span class="bad">«CMOS checksum error – Defaults loaded» гэсэн мэдэгдэл гарна.</span>',beep:'1 богино дохио.',bios:'<span class="bad">Огноо 2009.01.01 болсон. Тохиргоо анхны байдалдаа орсон.</span>',inside:'CR2032 батарей хуучин харагдаж байна.',meter:'<span class="bad">CR2032 батарей 2.1 В (хэвийн нь ~3 В).</span>'},
+  exp:'Цаг, тохиргоо алдагдах нь CMOS батарей суларсны шинж. CR2032 батарейг солих нь хамгийн хямд засварын нэг.'},
+ {t:'No bootable device',c:'«Компьютер асаад «No bootable device» гэж бичээд цааш явахгүй байна.»',pc:['on','g','on'],cause:6,fix:6,
+  r:{ask:'Өчигдөр шинэ RAM нэмүүлсэн гэнэ.',boot:'<span class="bad">«Reboot and select proper boot device» гэсэн бичиг гарна.</span>',beep:'1 богино дохио.',led:'<span class="bad">BOOT гэрэл асаалттай үлдсэн.</span>',bios:'<span class="bad">Storage хэсэгт SSD харагдахгүй байна.</span> Boot дараалал хоосон.',inside:'<span class="bad">SATA өгөгдлийн кабель SSD-ээс салсан байна.</span>',disk:'Windows ачаалагдахгүй тул ажиллуулах боломжгүй.'},
+  exp:'BIOS дээр диск харагдахгүй бол эхлээд кабелийг шалгана. Дискийг шууд гэмтсэн гэж дүгнэж болохгүй. RAM нэмэх үеэр кабель хөдөлсөн байж болно.'},
+ {t:'Ажиллаж байгаад унтарна',c:'«Асаад 10–15 минут тоглоход гэнэт унтраад байна. Сэнс маш их дуугардаг.»',pc:['on','g','on'],cause:7,fix:7,
+  r:{ask:'Компьютерыг 3 жил цэвэрлээгүй, шалан дээр тавьдаг гэнэ.',boot:'Хэвийн асна. 12 минутын дараа гэнэт унтарлаа.',beep:'1 богино дохио.',bios:'<span class="bad">CPU 88°C (BIOS-д дөнгөж асаад байхад).</span>',inside:'<span class="bad">Радиатор тоосоор бөглөрсөн, термо паст хатсан.</span>',hwmon:'<span class="bad">Ачаалалтай үед CPU 99°C хүрч, дараа нь унтарна.</span>',disk:'Good, 38°C.'},
+  exp:'Ачаалалтай үед гэнэт унтрах нь хэт халалтын шинж. Процессор өөрийгөө хамгаалж унтардаг. Тоос цэвэрлээд термо пастыг солино.'},
+ {t:'Удаан, гацдаг',c:'«Сүүлийн үед маш удаан болсон, файл нээхэд гацаж, хааяа «тасс тасс» гэсэн дуу гардаг.»',pc:['on','g','on'],cause:8,fix:8,
+  r:{ask:'5 жилийн HDD-тэй, сарын өмнө ширээнээс унагаасан гэнэ.',boot:'Удаан ачаална. Windows ачаалахад 4 минут болно.',beep:'1 богино дохио.',bios:'HDD харагдаж байна.',hwmon:'CPU 45°C, хэвийн.',disk:'<span class="bad">Health Status: Caution. Reallocated Sectors Count өндөр, Pending Sector бий.</span>',inside:'HDD-ээс «тасс» гэсэн механик дуу гарна.'},
+  exp:'S.M.A.R.T. «Caution» бол диск эвдэрч эхэлсэн гэсэн үг. Хамгийн түрүүнд өгөгдлийг нөөцлөөд дараа нь дискийг солино.'}];
+CASES.forEach(c=>{ACTS.forEach(([k])=>{if(!c.r[k])c.r[k]=N})});
+const STEPN=['1. Тодорхойлох','2. Таамаглах','3. Шалгах','4. Засах','5. Нягтлах','6. Баримтжуулах'];
+
+let cur=0;const st=CASES.map(()=>({log:[],cause:null,tries:0,done:false,score:0,pen:0}));
+function tickets(){$('tickets').innerHTML=CASES.map((c,i)=>`<button class="${i===cur?'on':''} ${st[i].done?'done':''}" data-i="${i}">#${i+1} ${st[i].done?'✓':''}</button>`).join('');
+  $('tot').textContent=st.reduce((a,s)=>a+s.score,0)+' / 900'}
+$('tickets').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;render()}};
+function stepOf(s){if(s.done)return 5;if(s.tries)return 3;if(s.cause!==null)return 2;if(s.log.length)return 1;return 0}
+function pcstate(c,s){const asked=s.log.some(l=>l.k==='boot'||l.k==='led');const lab=x=>x==='on'?'<span class="dot g"></span>Эргэнэ':x==='g'?'<span class="dot g"></span>Асаалттай':'<span class="dot"></span>Унтраалттай';
+  if(!asked)return '<div class="st" style="grid-column:1/-1"><b>Төлөв</b>Асааж ажиглах хүртэл тодорхойгүй</div>';
+  const scr=c.pc[2]==='on'?'<span class="dot g"></span>Дүрс гарна':'<span class="dot r"></span>Хар / дүрсгүй';
+  return `<div class="st"><b>Сэнс</b>${lab(c.pc[0])}</div><div class="st"><b>Эх хавтангийн гэрэл</b>${lab(c.pc[1])}</div><div class="st"><b>Дэлгэц</b>${scr}</div>`}
+function render(){tickets();const c=CASES[cur],s=st[cur],stp=stepOf(s);
+  $('left').innerHTML=`<p class="note" style="margin:0">Тасалбар #${cur+1}</p><h2>${esc(c.t)}</h2><div class="complaint"><b>Үйлчлүүлэгч:</b> ${esc(c.c)}</div>
+   <div class="pc">${pcstate(c,s)}</div><div class="steps">${STEPN.map((n,i)=>`<span class="${i<=stp?'on':''}">${n}</span>`).join('')}</div>
+   <h3 style="font-size:17px;margin-top:16px">Шалгалт хийх</h3><p class="note" style="margin:2px 0 0">Шалгалт бүр 1 минут. 4-өөс дээш шалгалт бүрт −5 оноо.</p>
+   <div class="acts">${ACTS.map(([k,n])=>`<button data-a="${k}" class="${s.log.some(l=>l.k===k)?'used':''}" ${s.done?'disabled':''}>${n}</button>`).join('')}</div>`;
+  const rows=s.log.map((l,i)=>`<tr class="${i===s.log.length-1&&!s.done?'new':''}"><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(l.n)}</b><br>${l.res}</td></tr>`).join('');
+  $('right').innerHTML=`<h3 style="font-size:18px">Шалгалтын бүртгэл</h3>${s.log.length?`<table class="log"><thead><tr><th>№</th><th>Шалгалт ба үр дүн</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="note">Зүүн талаас шалгалт сонгоно уу. Эхлээд үйлчлүүлэгчээс асууж, хамгийн энгийн зүйлээс эхэл.</p>'}
+   <h3 style="font-size:18px;margin-top:18px">Магадлалтай шалтгаан</h3>
+   <div class="row"><select id="cause" ${s.done?'disabled':''}><option value="">Шалтгаанаа сонго…</option>${CAUSES.map((x,i)=>`<option value="${i}" ${s.cause===i?'selected':''}>${x}</option>`).join('')}</select></div>
+   <h3 style="font-size:18px;margin-top:18px">Засвар</h3>
+   <div class="row"><select id="fix" ${s.done?'disabled':''}><option value="">Засвараа сонго…</option>${FIXES.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><button class="pri" id="apply" ${s.done?'disabled':''}>Засвар хийх</button></div>
+   <div id="out">${s.done?`<div class="out ok">Шийдэгдсэн. Оноо: ${s.score} / 100</div>`:''}</div>
+   ${s.done?report(c,s):''}`;
+  $('cause').onchange=e=>{s.cause=e.target.value===''?null:+e.target.value;render()};
+  $('apply').onclick=()=>apply(c,s);}
+$('left').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const c=CASES[cur],s=st[cur],k=b.dataset.a;
+  if(s.log.some(l=>l.k===k))return;const n=ACTS.find(a=>a[0]===k)[1];s.log.push({k,n,res:c.r[k]});render()};
+function apply(c,s){const f=$('fix').value;if(f===''){$('out').innerHTML='<div class="out no">Засвараа сонгоно уу.</div>';return}
+  if(s.cause===null){$('out').innerHTML='<div class="out no">Эхлээд магадлалтай шалтгаанаа сонго (2-р алхам).</div>';return}
+  s.tries++;
+  if(+f===c.fix){s.done=true;const extra=Math.max(0,s.log.length-4)*5;const wrongCause=s.cause!==c.cause?20:0;
+    s.score=Math.max(20,100-extra-s.pen-wrongCause);s.verify=true;render();}
+  else{s.pen+=30;$('out').innerHTML=`<div class="out no">Компьютер засагдсангүй (−30 оноо). Шалгалтын бүртгэлээ дахин уншаад таамгаа шалга.</div>`;}}
+function report(c,s){const nm=$('nm').value.trim()||'(нэр)';
+  const txt=`ОНОШИЛГООНЫ ХУУДАС · Тасалбар #${cur+1}\nЗасварчин: ${nm}\n1. Асуудал: ${c.c.replace(/[«»]/g,'')}\n2. Таамаг: ${CAUSES[s.cause]}${s.cause!==c.cause?' (зөв шалтгаан: '+CAUSES[c.cause]+')':''}\n3. Шалгалт:\n`+s.log.map((l,i)=>`   ${i+1}) ${l.n}: ${l.res.replace(/<[^>]+>/g,'')}`).join('\n')+`\n4. Засвар: ${FIXES[c.fix]}\n5. Нягтлалт: компьютер хэвийн асаж, ОС ачаалагдсан.\n6. Дүгнэлт: ${c.exp}\nОноо: ${s.score}/100`;
+  s.txt=txt;
+  return `<h3 style="font-size:18px;margin-top:18px">Оношилгооны хуудас (5, 6-р алхам)</h3><div class="report">${esc(txt)}</div><div class="row"><button id="cp">Хуудсыг хуулах</button><button id="nx" class="pri">${cur<CASES.length-1?'Дараагийн тасалбар':'Нийт дүн'}</button><span class="note" id="cpm"></span></div>`}
+document.addEventListener('click',async e=>{if(e.target.id==='cp'){try{await navigator.clipboard.writeText(st[cur].txt);$('cpm').textContent='Хуулагдлаа.'}catch(_){$('cpm').textContent='Хуулж чадсангүй.'}}
+  if(e.target.id==='nx'){const nxt=st.findIndex((x,i)=>!x.done&&i>cur);const any=st.findIndex(x=>!x.done);if(nxt>=0||any>=0){cur=nxt>=0?nxt:any;render()}else summary()}
+  if(e.target.id==='cpall'){const t=`Оношилгооны лаборатори — ${$('nm').value.trim()||'(нэр)'}\n`+CASES.map((c,i)=>`#${i+1} ${c.t}: ${st[i].done?st[i].score:0}/100`).join('\n')+`\nНийт: ${st.reduce((a,s)=>a+s.score,0)}/900`;try{await navigator.clipboard.writeText(t);$('cpm2').textContent='Хуулагдлаа.'}catch(_){$('cpm2').textContent='Хуулж чадсангүй, дэлгэцийн зураг авна уу.'}}});
+function summary(){const tot=st.reduce((a,s)=>a+s.score,0);
+  $('right').innerHTML=`<h3 style="font-size:22px">Нийт дүн: ${tot} / 900</h3><table class="log"><tbody>${CASES.map((c,i)=>`<tr><td>#${i+1}</td><td>${esc(c.t)}</td><td style="text-align:right">${st[i].score}</td></tr>`).join('')}</tbody></table><div class="row"><button class="pri" id="cpall">Дүнг хуулах</button><span class="note" id="cpm2"></span></div><p class="note">Дүнгээ Teams-ээр багшид илгээнэ.</p>`;}
+render();
+}
+</script>
+</body>
+</html>
