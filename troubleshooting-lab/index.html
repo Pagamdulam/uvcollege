@@ -131,6 +131,8 @@ const CASES=[
   r:{ask:'5 жилийн HDD-тэй, сарын өмнө ширээнээс унагаасан гэнэ.',boot:'Удаан ачаална. Windows ачаалахад 4 минут болно.',beep:'1 богино дохио.',bios:'HDD харагдаж байна.',hwmon:'CPU 45°C, хэвийн.',disk:'<span class="bad">Health Status: Caution. Reallocated Sectors Count өндөр, Pending Sector бий.</span>',inside:'HDD-ээс «тасс» гэсэн механик дуу гарна.'},
   exp:'S.M.A.R.T. «Caution» бол диск эвдэрч эхэлсэн гэсэн үг. Хамгийн түрүүнд өгөгдлийг нөөцлөөд дараа нь дискийг солино.'}];
 CASES.forEach(c=>{ACTS.forEach(([k])=>{if(!c.r[k])c.r[k]=N})});
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CO=shuf([...CAUSES.keys()]),FO=shuf([...FIXES.keys()]);
 const STEPN=['1. Тодорхойлох','2. Таамаглах','3. Шалгах','4. Засах','5. Нягтлах','6. Баримтжуулах'];
 
 let cur=0;const st=CASES.map(()=>({log:[],cause:null,tries:0,done:false,score:0,pen:0}));
@@ -150,9 +152,9 @@ function render(){tickets();const c=CASES[cur],s=st[cur],stp=stepOf(s);
   const rows=s.log.map((l,i)=>`<tr class="${i===s.log.length-1&&!s.done?'new':''}"><td>${String(i+1).padStart(2,'0')}</td><td><b>${esc(l.n)}</b><br>${l.res}</td></tr>`).join('');
   $('right').innerHTML=`<h3 style="font-size:18px">Шалгалтын бүртгэл</h3>${s.log.length?`<table class="log"><thead><tr><th>№</th><th>Шалгалт ба үр дүн</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="note">Зүүн талаас шалгалт сонгоно уу. Эхлээд үйлчлүүлэгчээс асууж, хамгийн энгийн зүйлээс эхэл.</p>'}
    <h3 style="font-size:18px;margin-top:18px">Магадлалтай шалтгаан</h3>
-   <div class="row"><select id="cause" ${s.done?'disabled':''}><option value="">Шалтгаанаа сонго…</option>${CAUSES.map((x,i)=>`<option value="${i}" ${s.cause===i?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div class="row"><select id="cause" ${s.done?'disabled':''}><option value="">Шалтгаанаа сонго…</option>${CO.map(i=>`<option value="${i}" ${s.cause===i?'selected':''}>${CAUSES[i]}</option>`).join('')}</select></div>
    <h3 style="font-size:18px;margin-top:18px">Засвар</h3>
-   <div class="row"><select id="fix" ${s.done?'disabled':''}><option value="">Засвараа сонго…</option>${FIXES.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><button class="pri" id="apply" ${s.done?'disabled':''}>Засвар хийх</button></div>
+   <div class="row"><select id="fix" ${s.done?'disabled':''}><option value="">Засвараа сонго…</option>${FO.map(i=>`<option value="${i}">${FIXES[i]}</option>`).join('')}</select><button class="pri" id="apply" ${s.done?'disabled':''}>Засвар хийх</button></div>
    <div id="out">${s.done?`<div class="out ok">Шийдэгдсэн. Оноо: ${s.score} / 100</div>`:''}</div>
    ${s.done?report(c,s):''}`;
   $('cause').onchange=e=>{s.cause=e.target.value===''?null:+e.target.value;render()};
